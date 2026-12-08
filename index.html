@@ -397,7 +397,8 @@ details.adv[open] summary{margin-bottom:12px}
   <div id="sub-outputs" style="display:grid;gap:12px">
     <section class="card exp"><span class="lbl">Export</span>
       <div class="exb">
-        <button class="btn" data-ex="md"><span>Full report</span><small>.md · every month &amp; agent</small></button>
+        <button class="btn" data-ex="pdf"><span>Full report</span><small>.pdf · ready to share</small></button>
+        <button class="btn" data-ex="md"><span>Full report</span><small>.md · editable text</small></button>
         <button class="btn" data-ex="csv"><span>Timeline</span><small>.csv · every event</small></button>
         <button class="btn" data-ex="json"><span>All data</span><small>.json · state &amp; usage</small></button>
         <button class="btn" data-ex="copy"><span>Copy report</span><small>to paste anywhere</small></button>
@@ -466,7 +467,7 @@ details.adv[open] summary{margin-bottom:12px}
     <div class="shsec" id="shAp" hidden style="border-color:var(--acc)"><span class="lbl" style="color:var(--acc)">Waiting for your approval</span><div class="prop" id="shApT" style="white-space:pre-wrap"></div><div class="acts2" id="shApB" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
     <div class="shsec" id="shPri"><span class="lbl">Prioritise</span><p>Tells this agent its current task is urgent: it finishes 30% faster. Use it when one agent is holding up the others. If it's idle, the boost applies to its next task.</p><button class="btn sm" id="nudge">⚡ Prioritise current task</button></div>
     <div class="shsec"><span class="lbl" id="shInstrL">Give an instruction</span><p id="shInstrP">Your note goes into this agent's next piece of work. With an AI engine on, the agent follows it in what it writes.</p><textarea class="fb" id="instr" maxlength="200" placeholder="e.g. Focus on Warangal first" style="width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.25);min-height:64px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" id="sendInstr">Send instruction</button><button class="btn sm" id="ask">Ask for status</button><button class="btn sm" id="unload" hidden>Remove stakeholder</button></div></div>
-    <div class="shsec"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Work log</span><button class="btn sm ghost" id="shExport">Export .md</button></div><ul class="shlog" id="shLog"></ul></div>
+    <div class="shsec"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Work log</span><span style="display:flex;gap:6px"><button class="btn sm ghost" id="shExportPdf">.pdf</button><button class="btn sm ghost" id="shExport">.md</button></span></div><ul class="shlog" id="shLog"></ul></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -813,6 +814,12 @@ function resolveGate(it,action,opt,fb){
     j.p=0;j.dur=Math.max(1.6,j.dur*.5);j.span={m:st.month,who:j.a,task:j.task+' (revision '+j.rev+')',t0:st.clock,t1:null,w0:null,w1:null,rev:j.rev};st.spans.push(j.span);
     ev('decision','founder',`Asked for changes (${opt.label}): ${it.title}${fb?` · "${fb}"`:''}`,j.a);send('founder',j.a,'Changes requested')}
   renderAll()}
+function afterManual(msg){
+  const left=st.approvals.filter(a=>a.status==='pending').length;
+  if(left){toast(`${msg} · ${left} more waiting`);renderApprovals(true);return}
+  if(view!=='live')go('live');
+  setTimeout(()=>{if(!st||!st.running)return;const w=st.jobs.filter(j=>!j.fin&&!j.awaiting).map(j=>nm(j.a));
+    toast(w.length?`${msg} · now working: ${w.join(', ')}`:msg)},800/Math.max(1,speed))}
 function recommend(){const s=st;if(s.runway!==null&&s.runway<8)return 'lean';if(s.feats<3)return 'dev';if(s.cust<25)return 'mkt';return s.devN<2?'dev':'sales'}
 async function openDecision(){
   const s=st,rec=recommend(),keys=Object.keys(DEC).filter(k=>k!==rec).sort(()=>Math.random()-.5).slice(0,2);keys.splice(RI(0,2),0,rec);
@@ -996,7 +1003,7 @@ let apSig='';
 function renderApprovals(force){if(!st)return;renderTop();const box=$('#apList');
   const sig=st.month+'|'+settings.auto+'|'+st.approvals.map(a=>a.id+a.status+(a.thinking?1:0)+(a.why||'').length+(a.text||'').length+(a.views?a.views.map(v=>v.pick+v.note.length).join():'')).join(',');
   if(sig===apSig&&!force&&box.children.length){return}apSig=sig;const keep={};$$('#apList .ap').forEach(c=>{const f=c.querySelector('.fb');if(f&&f.value)keep[c.dataset.id]=f.value});const foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.ap');const focId=foc&&document.activeElement.classList.contains('fb')?foc.dataset.id:null;const P=st.approvals.filter(a=>a.status==='pending');
-  if(!P.length){box.innerHTML=`<div class="card emp">${st.month?'Nothing waiting. Agents will stop here when they reach one of your gates.':'Launch your company and approvals will appear here.'}<br><button class="btn sm" data-go="setup" data-step="2" style="margin-top:12px" onclick="step=2;renderSetup()">Change gates</button></div>`}
+  if(!P.length){box.innerHTML=`<div class="card emp">${st.month?'Nothing waiting. Agents will stop here when they reach one of your gates.':'Launch your company and approvals will appear here.'}<br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">${st.running?'<button class="btn sm pri" data-go="live">See the team working →</button>':''}<button class="btn sm" data-go="setup" data-step="2" onclick="step=2;renderSetup()">Change gates</button></div></div>`}
   else{box.innerHTML='';P.forEach(it=>{const c=document.createElement('section');c.className='card ap';c.dataset.id=it.id;c.style.setProperty('--c',`var(--${col(it.who)})`);
     const left=Math.max(0,Math.ceil(settings.autoDelay-it.age));
     if(it.kind==='decision'){
@@ -1007,7 +1014,7 @@ function renderApprovals(force){if(!st)return;renderTop();const box=$('#apList')
         <div style="display:grid;gap:8px">${it.keys.map(k=>{const v=votes(k);return `<button class="dopt${k===it.rec?' rec':''}" data-k="${k}"><b>${DEC[k].t}</b><span>${DEC[k].d}</span>${v.length?`<span class="vt">Backed by ${esc(v.join(', '))}</span>`:''}</button>`}).join('')}</div>
         ${it.views.some(v=>v.note)?`<ul class="views">${it.views.filter(v=>v.note).map(v=>`<li><b>${esc(v.who)}:</b> ${esc(v.note)}</li>`).join('')}</ul>`:''}
         ${settings.auto&&!it.thinking?`<div class="cd">Autopilot picks the CEO's choice in ${left}s</div>`:''}`;
-      c.querySelectorAll('.dopt').forEach(b=>b.onclick=()=>decide(it,b.dataset.k))
+      c.querySelectorAll('.dopt').forEach(b=>b.onclick=()=>{if(it.thinking)return;decide(it,b.dataset.k);afterManual('Decision recorded')})
     }else{
       const j=it.job;
       c.innerHTML=`<div class="h"><div class="av" style="background:var(--${col(it.who)})">${N(it.who).s}</div><div><b>${esc(it.title)}</b><small>${esc(nm(it.who))} agent · Month ${it.m}</small></div></div>
@@ -1017,8 +1024,8 @@ function renderApprovals(force){if(!st)return;renderTop();const box=$('#apList')
         ${settings.auto?`<div class="cd">Autopilot approves in ${left}s</div>`:''}`;
       c.querySelector('.prop').textContent=it.text;
       const fbi=c.querySelector('.fb');if(keep[it.id])fbi.value=keep[it.id];if(focId==String(it.id))setTimeout(()=>{fbi.focus();fbi.setSelectionRange(fbi.value.length,fbi.value.length)});
-      c.querySelector('[data-a=ok]').onclick=()=>resolveGate(it,'approve');
-      c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>resolveGate(it,'revise',j.revise[+b.dataset.r],c.querySelector('.fb').value.trim()))}
+      c.querySelector('[data-a=ok]').onclick=()=>{resolveGate(it,'approve');afterManual('Approved')};
+      c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=j.revise[+b.dataset.r];resolveGate(it,'revise',o,c.querySelector('.fb').value.trim());afterManual(o.final?o.label:'Sent back for changes')})}
     box.appendChild(c)})}
   const H=st.approvals.filter(a=>a.status!=='pending').slice().reverse();
   $('#apHist').innerHTML=H.length?H.map(it=>`<li><span class="who" style="color:var(--${col(it.who)})">M${it.m}</span><span>${esc(it.title)}${it.kind==='decision'&&it.choice?` → ${esc(DEC[it.choice].t)}`:''}${it.note?`<br><span style="color:var(--mute);font-size:12px">${esc(it.note)}</span>`:''}<br><span style="color:var(--dim);font:500 11px var(--mono)">waited ${((it.resolvedAt||it.span&&it.span.w1||it.t)-it.t).toFixed(1)}s</span></span><span class="tag ${it.status}">${it.status==='auto'?'autopilot':it.status}</span></li>`).join(''):'<li style="display:block;color:var(--mute)">Nothing decided yet.</li>'}
@@ -1056,8 +1063,9 @@ function renderReports(){if(!st)return;const box=$('#repList');const ids=['found
   const openNow=new Set($$('#repList details[open]').map(d=>d.dataset.k));
   box.innerHTML=ids.map(k=>{const O=outsOf(k);const role=k==='founder'?'Decisions you made':N(k).role;
     return `<details class="card rep" data-k="${k}" style="--c:var(--${col(k)})" ${openNow.has(k)?'open':''}><summary><div class="av" style="background:var(--${col(k)})">${esc((N(k)||{s:'YOU'}).s)}</div><div><b>${esc(k==='founder'?'You (founder)':nm(k)+(SH[k]?'':' agent'))}</b><small>${esc(role)}</small></div><span class="cnt">${O.length} item${O.length===1?'':'s'}</span></summary>
-      <div class="body">${O.length?`<ol>${O.slice().reverse().map(o=>`<li><em>MONTH ${o.m} · ${esc(o.task.toUpperCase())}${o.kind!=='output'?' · '+o.kind.toUpperCase():''}</em>${esc(o.text)}</li>`).join('')}</ol><div style="display:flex;gap:8px"><button class="btn sm" data-exa="${k}">Export .md</button><button class="btn sm ghost" data-cpa="${k}">Copy</button></div>`:'<p style="color:var(--mute);font-size:13px">Nothing yet.</p>'}</div></details>`}).join('');
+      <div class="body">${O.length?`<ol>${O.slice().reverse().map(o=>`<li><em>MONTH ${o.m} · ${esc(o.task.toUpperCase())}${o.kind!=='output'?' · '+o.kind.toUpperCase():''}</em>${esc(o.text)}</li>`).join('')}</ol><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-exp="${k}">Export .pdf</button><button class="btn sm" data-exa="${k}">Export .md</button><button class="btn sm ghost" data-cpa="${k}">Copy</button></div>`:'<p style="color:var(--mute);font-size:13px">Nothing yet.</p>'}</div></details>`}).join('');
   $$('[data-exa]').forEach(b=>b.onclick=()=>save(fname(nm(b.dataset.exa))+'.md',agentMd(b.dataset.exa)));
+  $$('[data-exp]').forEach(b=>b.onclick=()=>{const k=b.dataset.exp;save(fname(nm(k))+'.pdf',pdfOf(agentMd(k),cfg.name+' · '+nm(k)))});
   $$('[data-cpa]').forEach(b=>b.onclick=()=>copy(agentMd(b.dataset.cpa)))}
 const fname=s=>(cfg.name+' '+s).replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,' ');
 function agentMd(k){const O=outsOf(k);let t=`# ${cfg.name} · ${k==='founder'?'Founder decisions':nm(k)+(SH[k]?' (stakeholder)':' agent')}\n\n${k==='founder'?'':'_'+N(k).role+'_\n\n'}`;let m=-1;
@@ -1074,10 +1082,71 @@ function json(){const s=st;return JSON.stringify({company:cfg,settings:{gates:se
   timeline:s.events,tasks:s.spans,usage:{used:TokenMeter.used(),input:TokenMeter.inT,output:TokenMeter.outT,calls:TokenMeter.calls,blocked:TokenMeter.blocked,by_agent:TokenMeter.by,by_month:TokenMeter.byMonth,cost_inr:+TokenMeter.cost().toFixed(2)}},null,2)}
 async function save(name,data){
   if(DL){try{const r=await DL.save({filename:name,data});if(r&&r.status==='saved')toast('Saved '+name);return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited')return toast('One moment, then try again');if(!['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e&&e.code))return toast('Could not save: '+(e&&e.message||'error'))}}
-  try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){copy(data)}}
+  try{const u=URL.createObjectURL(new Blob([data],{type:/\.pdf$/.test(name)?'application/pdf':'text/plain'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){copy(data)}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy is blocked here; use Export')}}
 $$('[data-ex]').forEach(b=>b.onclick=()=>{if(!st.month)return toast('Launch the company first');const k=b.dataset.ex;
-  if(k==='md')save(fname('report')+'.md',fullMd());else if(k==='csv')save(fname('timeline')+'.csv',csv());else if(k==='json')save(fname('data')+'.json',json());else copy(fullMd())});
+  if(k==='pdf')save(fname('report')+'.pdf',pdfOf(fullMd(),cfg.name+' · company report'));else if(k==='md')save(fname('report')+'.md',fullMd());else if(k==='csv')save(fname('timeline')+'.csv',csv());else if(k==='json')save(fname('data')+'.json',json());else copy(fullMd())});
+
+/* ================= PDF export (no library: a small PDF writer with Helvetica) ================= */
+const PDF=(()=>{
+  const WN=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const WB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  const W1252={'€':128,'‚':130,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153};
+  // text → bytes the PDF font can show (WinAnsi). Symbols it lacks get readable stand-ins.
+  const clean=t=>String(t).replace(/₹\s?/g,'Rs ').replace(/[→⟶]/g,'->').replace(/←/g,'<-').replace(/−/g,'-').replace(/[✓✔]/g,'OK').replace(/[★☆]/g,'*').replace(/[↺⟳]/g,'').replace(/ /g,' ').normalize('NFC');
+  const code=c=>{const n=c.codePointAt(0);if(n>=32&&n<127)return n;if(W1252[c])return W1252[c];if(n>=160&&n<256)return n;return 63};
+  const cw=(n,b)=>n>=32&&n<127?(b?WB:WN)[n-32]:556;
+  const width=(s,b,sz)=>[...s].reduce((a,c)=>a+cw(code(c),b),0)*sz/1000;
+  const enc=s=>[...s].map(c=>{const n=code(c);return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<127?String.fromCharCode(n):'\\'+n.toString(8).padStart(3,'0')}).join('');
+  function wrap(text,b,sz,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(/(\s+)/).forEach(w=>{if(!w)return;const t=line+w;if(width(t,b,sz)<=maxW||!line.trim()){
+        if(width(t,b,sz)>maxW&&!line.trim()){let cut='';for(const ch of w){if(width(cut+ch,b,sz)>maxW){out.push(cut);cut=''}cut+=ch}line=cut}else line=t}
+      else{out.push(line.trimEnd());line=w.trimStart()}});out.push(line.trimEnd())});return out}
+  function build(md,opt={}){
+    const PW=595.28,PH=841.89,M=48,CW=PW-2*M,pages=[];let ops,y;
+    const hex=h=>{const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ')};
+    const newPage=()=>{ops=[];pages.push(ops);y=PH-M;
+      ops.push(`${hex('#6D5DF6')} rg 0 ${PH-6} ${PW} 6 re f`);
+      txt(opt.title||'Report',M,PH-28,8,false,'#8C94AB');y=PH-M-14};
+    const need=h=>{if(y-h<M+20)newPage()};
+    function txt(s,x,yy,sz,b,col){ops.push(`BT ${hex(col||'#1A1D2B')} rg /${b?'F2':'F1'} ${sz} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td (${enc(s)}) Tj ET`)}
+    function para(s,{sz=10.5,b=false,col,indent=0,lead=1.42,before=0,bullet=null}={}){
+      // **bold** spans: render bold prefix runs simply by splitting segments per line
+      s=clean(s);const plain=s.replace(/\*\*/g,'').replace(/(^|\s)_([^_]+)_(?=\s|$)/g,'$1$2').replace(/`/g,'');
+      const lines=wrap(plain,b,sz,CW-indent);y-=before;
+      const boldEnd=(()=>{const m=s.match(/^\*\*(.+?)\*\*/);return m?m[1].length:0})();let done=0;
+      lines.forEach((ln,i)=>{need(sz*lead);y-=sz*lead;
+        if(bullet&&i===0)txt(bullet,M+indent-11,y,sz,true,'#6D5DF6');
+        const bl=Math.max(0,Math.min(ln.length,boldEnd-done));
+        if(bl&&!b){const p1=ln.slice(0,bl),p2=ln.slice(bl);txt(p1,M+indent,y,sz,true,col);txt(p2,M+indent+width(p1,true,sz),y,sz,false,col)}
+        else txt(ln,M+indent,y,sz,b,col);
+        done+=ln.length+1})}
+    function table(rows){const cols=rows[0].length,cw=CW/cols,sz=9;
+      rows.forEach((r,ri)=>{const cells=r.map(c=>wrap(clean(c).replace(/\*\*/g,''),ri===0,sz,cw-8));const h=Math.max(...cells.map(c=>c.length))*sz*1.35+7;need(h);
+        if(ri===0)ops.push(`${hex('#EEF0F7')} rg ${M} ${(y-h).toFixed(2)} ${CW} ${h.toFixed(2)} re f`);
+        cells.forEach((c,ci)=>c.forEach((ln,li)=>txt(ln,M+ci*cw+4,y-5-sz-li*sz*1.35,sz,ri===0,ri===0?'#3A3F55':'#1A1D2B')));
+        y-=h;ops.push(`${hex('#D9DCE8')} RG 0.5 w ${M} ${y.toFixed(2)} m ${M+CW} ${y.toFixed(2)} l S`)});y-=6}
+    newPage();
+    const L=md.split('\n');for(let i=0;i<L.length;i++){const l=L[i];
+      if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i])){if(!/^\|\s*-/.test(L[i]))rows.push(L[i].replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));i++}i--;y-=4;table(rows);continue}
+      if(/^# /.test(l)){para(l.slice(2),{sz:20,b:true,before:4,lead:1.3});y-=4;ops.push(`${hex('#6D5DF6')} rg ${M} ${(y-2).toFixed(2)} 46 2.5 re f`);y-=8;continue}
+      if(/^## /.test(l)){need(40);para(l.slice(3),{sz:13.5,b:true,col:'#3B2FC9',before:10,lead:1.35});y-=3;continue}
+      if(/^---\s*$/.test(l)){need(16);y-=8;ops.push(`${hex('#D9DCE8')} RG 0.6 w ${M} ${y.toFixed(2)} m ${M+CW} ${y.toFixed(2)} l S`);y-=4;continue}
+      if(/^- /.test(l)){para(l.slice(2),{indent:12,bullet:'•',before:2});continue}
+      if(!l.trim()){y-=4;continue}
+      para(l,{col:/^_.*_$/.test(l)?'#5D6580':undefined})}
+    // footers with page numbers
+    pages.forEach((o,i)=>{const f=clean(opt.footer||'');ops=o;txt(f,M,24,7.5,false,'#8C94AB');const pn=`${i+1} / ${pages.length}`;txt(pn,PW-M-width(pn,false,7.5),24,7.5,false,'#8C94AB')});
+    // assemble
+    const objs=[];const add=s=>(objs.push(s),objs.length);
+    const cat=add(''),pg=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids=pages.map(o=>{const st=o.join('\n');const c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);return add(`<< /Type /Page /Parent ${pg} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`)});
+    objs[cat-1]=`<< /Type /Catalog /Pages ${pg} 0 R >>`;objs[pg-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+    const info=add(`<< /Title (${enc(clean(opt.title||'Report'))}) /Producer (AI Startup in a Box) >>`);
+    let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+    const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF`;
+    const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b}
+  return{build}})();
+const pdfOf=(md,title)=>PDF.build(md,{title,footer:'Designed & Architected by Krishnamurthy Kandregula · Made by Claude'});
 
 /* ================= usage panel ================= */
 function renderUsage(){const M=TokenMeter,B=M.cfg.budget,u=M.used(),p=Math.min(1,u/B),z=M.zone();
@@ -1106,14 +1175,15 @@ function renderShAp(k){const it=pendingFor(k),box=$('#shAp');box.hidden=!it;if(!
   const B=$('#shApB');
   if(it.kind==='decision'){$('#shApT').textContent=(it.thinking?'CEO is weighing the options…\n':'')+(it.why||'Pick where the company pushes next month.');
     B.innerHTML=it.keys.map(kk=>`<button class="btn sm${kk===it.rec?' pri':''}" data-k="${kk}" ${it.thinking?'disabled':''}>${kk===it.rec?'★ ':''}${esc(DEC[kk].t)}</button>`).join('');
-    B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{decide(it,b.dataset.k);closeSheet();toast('Decision recorded')})}
+    B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{decide(it,b.dataset.k);closeSheet();afterManual('Decision recorded')})}
   else{$('#shApT').textContent=it.text;const j=it.job;
     B.innerHTML=`<button class="btn sm pri" data-a="ok">✓ Approve</button>`+j.revise.map((o,i)=>`<button class="btn sm" data-r="${i}">${o.final?'':'↺ '}${esc(o.label)}</button>`).join('');
-    B.querySelector('[data-a=ok]').onclick=()=>{resolveGate(it,'approve');closeSheet();toast('Approved, the team is moving')};
-    B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{resolveGate(it,'revise',j.revise[+b.dataset.r],$('#instr').value.trim());closeSheet();toast('Sent back for changes')})}}
+    B.querySelector('[data-a=ok]').onclick=()=>{resolveGate(it,'approve');closeSheet();afterManual('Approved')};
+    B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=j.revise[+b.dataset.r];resolveGate(it,'revise',o,$('#instr').value.trim());closeSheet();afterManual(o.final?o.label:'Sent back for changes')})}}
 const closeSheet=()=>$('#sheet').classList.remove('on');
 $('#shX').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#unload').onclick=()=>{unloadStk(cur);closeSheet()};
+$('#shExportPdf').onclick=()=>{if(!st.month)return toast('Nothing to export yet');save(fname(nm(cur))+'.pdf',pdfOf(agentMd(cur),cfg.name+' · '+nm(cur)))};
 $('#shExport').onclick=()=>{if(!st.month)return toast('Nothing to export yet');save(fname(nm(cur))+'.md',agentMd(cur))};
 $('#nudge').onclick=()=>{if(!st.running)return toast('Launch the company first');const j=jobOf(cur);
   if(j&&!j.fin&&!j.awaiting){j.dur*=.7;toast(nm(cur)+' is on it, 30% faster')}else{st.nudged[cur]=1;toast(nm(cur)+' will rush its next task')}
