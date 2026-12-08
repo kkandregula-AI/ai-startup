@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Startup in a Box</title>
+<meta name="claude:search" content="An interactive founder console where six AI department agents (CEO, Research, Marketing, Developer, Sales, Finance) run a startup month by month, with optional outside stakeholders (investor, advisor, pilot customer, compliance) who review and steer the agents. A live network visualiser shows messages flowing between agents and stakeholders while KPI tiles track cash, MRR, customers and runway. In Live AI mode Claude writes each agent's work for your real startup idea. A token usage meter estimates AI consumption per agent and month and enforces a budget, per-agent caps and a rate limit. A multi-agent company simulator in a dark command-centre style, installable as a PWA.">
+<meta name="theme-color" content="#0B0D12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: dark command-centre; each agent owns one signal colour; stakeholders share one warm colour; mono for numbers. */
+:root{--bg:#0B0D12;--panel:#12151D;--panel2:#181C26;--line:#262B38;--ink:#EEF1F7;--mute:#8A93A6;--fo:#F4F6FB;--ceo:#F5B84B;--research:#5CC8FF;--marketing:#FF6FA8;--dev:#8C97FF;--sales:#4ADE80;--finance:#C9A0FF;--stk:#FF9F6B;--bad:#FF6B6B;--r:16px;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Bricolage Grotesque',system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#F4F2EC;--panel:#FFFFFF;--panel2:#F7F5F0;--line:#E2DED4;--ink:#16181D;--mute:#646B7A;--fo:#16181D;--ceo:#B7790F;--research:#0A86C2;--marketing:#D12D72;--dev:#4A56D8;--sales:#14894A;--finance:#8746D6;--stk:#C2561A;--bad:#D33}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.lbl{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:conic-gradient(from 200deg,var(--ceo),var(--marketing),var(--dev),var(--research),var(--sales),var(--finance),var(--ceo));flex:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font:800 15px var(--disp)}
+h1{font:800 clamp(20px,4.4vw,28px)/1.05 var(--disp);letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:13px}
+.month{text-align:right;flex:none}
+.month b{display:block;font:700 22px/1 var(--disp)}
+</style>
+<header class="top">
+  <div class="brand">
+    <div class="logo"><i>◆</i></div>
+    <div><h1>AI Startup in a Box</h1><div class="sub">Founder console · six agents, one company</div></div>
+  </div>
+  <div class="month"><span class="lbl">Month</span><b id="monthNo">0</b></div>
+</header>
+
+<style>
+.ctrl{padding:14px;display:grid;gap:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:500;text-align:left}
+.chip small{display:block;color:var(--mute);font-size:11px;font-weight:400}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip.s[aria-pressed=true]{border-color:var(--stk);box-shadow:inset 0 0 0 1px var(--stk)}
+.row2{display:none;gap:8px;grid-template-columns:1fr 2fr auto}
+.row2.on{display:grid}
+.row2 input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{padding:10px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:42px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:42px}
+.seg button{padding:0 12px;font:600 13px var(--mono);color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.tog input{accent-color:var(--ceo);width:18px;height:18px}
+.ai{border:1px solid color-mix(in srgb,var(--research) 50%,var(--line));border-radius:12px;padding:8px 12px;color:var(--ink)}
+.ai input{accent-color:var(--research)}
+.pitch{font-size:13px;color:var(--mute)}
+.pitch b{color:var(--ink)}
+.hr{border-top:1px solid var(--line)}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+</style>
+<section class="card ctrl" aria-label="Founder controls">
+  <div class="lbl">1 · Pick a startup to run <span style="opacity:.7">· sample ideas or your own</span></div>
+  <div class="chips" id="presets"></div>
+  <div class="row2" id="custom">
+    <input id="cName" maxlength="24" placeholder="Startup name" aria-label="Startup name">
+    <input id="cPitch" maxlength="90" placeholder="One line: what does it do, for whom?" aria-label="Pitch">
+  </div>
+  <div class="pitch" id="pitch"></div>
+  <div class="hr"></div>
+  <div class="lbl">2 · Load stakeholders <span style="opacity:.7">· they review agents' work and weigh in on your decisions</span></div>
+  <div class="chips" id="stkChips"></div>
+  <div class="row2" id="stkCustom">
+    <input id="sName" maxlength="14" placeholder="Who? e.g. Govt. partner" aria-label="Stakeholder name">
+    <input id="sCare" maxlength="80" placeholder="What do they care about?" aria-label="What they care about">
+    <button class="btn" id="sAdd">Load</button>
+  </div>
+  <div class="hr"></div>
+  <div class="bar">
+    <button class="btn pri" id="go">▶ Launch company</button>
+    <button class="btn" id="pause" disabled>Pause</button>
+    <div class="seg" role="group" aria-label="Speed" id="speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="4" aria-pressed="false">4×</button></div>
+    <button class="btn" id="curve" disabled>⚡ Curveball</button>
+    <button class="btn" id="reset">Reset</button>
+    <label class="tog"><input type="checkbox" id="auto"> Autopilot</label>
+    <label class="tog ai" id="aiWrap" hidden><input type="checkbox" id="ai" checked> Live AI agents (Claude)</label>
+  </div>
+</section>
+
+<style>
+.main{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:16px;align-content:start;min-width:0}
+.viz{padding:12px 12px 6px;position:relative;overflow:hidden}
+.viz::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;opacity:.55;pointer-events:none}
+.vizhead{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;padding:2px 4px 0}
+.phase{font:500 12px var(--mono);color:var(--mute);text-align:right}
+.mode{font:600 10px var(--mono);letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--panel2);color:var(--mute);margin-left:8px}
+.mode.live{color:var(--research);background:color-mix(in srgb,var(--research) 16%,transparent)}
+#net{width:100%;height:auto;display:block;position:relative}
+.edge{stroke:var(--line);stroke-width:1.5;transition:stroke .3s,stroke-width .3s}
+.edge.sup{stroke-dasharray:3 5}
+.edge.stk{stroke-dasharray:1 5;stroke-linecap:round;stroke:color-mix(in srgb,var(--stk) 40%,var(--line))}
+.edge.hot{stroke-width:2.5}
+.node{cursor:pointer}
+.node .disc{fill:var(--panel2);stroke-width:2}
+.node text{font-family:var(--mono);text-anchor:middle}
+.node .ini{font-size:13px;font-weight:600}
+.node.sm .ini{font-size:10px}
+.node .nm{font-size:11px;fill:var(--mute)}
+.ring{fill:none;stroke-width:2;stroke-dasharray:6 8;opacity:0;transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+.node.work .ring{opacity:.9}
+.node.think .ring{opacity:.9;animation-duration:.9s}
+.prog{fill:none;stroke-width:3.5;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
+.node.work .disc,.node.think .disc{filter:drop-shadow(0 0 10px currentColor)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;position:relative;padding:4px 6px 8px;font-size:11px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:16px;border-top:1.5px solid var(--mute);margin-right:6px;vertical-align:middle}
+.legend .d::before{border-top-style:dashed}
+.legend .o::before{border-top:2px dotted var(--stk)}
+</style>
+<div class="main">
+<div class="col">
+<section class="card viz" aria-label="Live agent network">
+  <div class="vizhead"><span class="lbl">Live org network<span class="mode" id="mode">SIMULATED</span></span><span class="phase" id="phase">Waiting for founder</span></div>
+  <svg id="net" viewBox="0 0 600 448" role="img" aria-label="Network of six agents around the founder, with stakeholders at the edges and messages moving between them">
+    <g id="edges"></g><g id="stkEdges"></g><g id="parts"></g><g id="nodes"></g><g id="stkNodes"></g>
+  </svg>
+  <div class="legend"><span>agent hand-off</span><span class="d">founder supervision</span><span class="o">stakeholder review</span></div>
+</section>
+
+<style>
+.agents{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.ag{padding:12px 14px;text-align:left;display:grid;gap:7px;border-left:3px solid var(--c);transition:transform .15s}
+.ag.sk{border-left-style:dotted}
+.ag:active{transform:scale(.985)}
+.ag-h{display:flex;align-items:center;gap:10px}
+.av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:600 11px var(--mono);color:var(--bg);background:var(--c);flex:none}
+.ag-h b{font:700 15px/1.1 var(--disp)}
+.ag-h small{display:block;color:var(--mute);font-size:12px}
+.st{margin-left:auto;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--panel2);color:var(--mute);flex:none}
+.st.work{color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.st.think{color:var(--research);background:color-mix(in srgb,var(--research) 16%,transparent)}
+.st.done{color:var(--ink)}
+.task{font-size:13px;min-height:19px}
+.pb{height:4px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--c);transition:width .15s linear}
+.out{font-size:12px;color:var(--mute);font-family:var(--mono);line-height:1.45;min-height:34px}
+</style>
+<section aria-label="Department agents">
+  <div class="lbl" style="margin:0 2px 10px">Departments · tap an agent to supervise</div>
+  <div class="agents" id="agents"></div>
+</section>
+<section aria-label="Stakeholders" id="stkSec" hidden>
+  <div class="lbl" style="margin:0 2px 10px">Stakeholders · tap to ask for their view</div>
+  <div class="agents" id="stks"></div>
+</section>
+</div>
+
+<div class="col">
+<style>
+.desk{padding:14px;display:grid;gap:10px;border-color:color-mix(in srgb,var(--ceo) 45%,var(--line))}
+.desk h2{font:700 18px/1.15 var(--disp)}
+.desk p{font-size:13px;color:var(--mute)}
+.opts{display:grid;gap:8px}
+.opt{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-align:left;display:grid;gap:3px}
+.opt b{font-size:14px}
+.opt span{font-size:12px;color:var(--mute)}
+.opt .vt{color:var(--stk);font-family:var(--mono);font-size:11px}
+.opt.rec{border-color:var(--ceo)}
+.opt.rec b::after{content:"  CEO recommends";font:600 10px var(--mono);color:var(--ceo);letter-spacing:.06em}
+.why{font-size:13px;border-left:2px solid var(--ceo);padding-left:10px}
+.views{list-style:none;padding:0;display:grid;gap:6px;font-size:12px}
+.views b{color:var(--stk);font-family:var(--mono);font-weight:600}
+.cd{font:500 12px var(--mono);color:var(--ceo)}
+</style>
+<section class="card desk" aria-live="polite" id="desk"></section>
+
+<style>
+.meter{padding:14px;display:grid;gap:12px;border-color:color-mix(in srgb,var(--research) 40%,var(--line))}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.zone{font:600 10px var(--mono);letter-spacing:.08em;padding:4px 8px;border-radius:6px}
+.z-normal{color:var(--sales);background:color-mix(in srgb,var(--sales) 15%,transparent)}
+.z-economy{color:var(--ceo);background:color-mix(in srgb,var(--ceo) 15%,transparent)}
+.z-critical,.z-stopped{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.big{font:600 24px/1 var(--mono);letter-spacing:-.02em}
+.big small{font-size:13px;color:var(--mute);font-weight:500}
+.gauge{position:relative;height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--research);transition:width .3s,background .3s}
+.gauge b{position:absolute;top:0;bottom:0;width:2px;background:var(--bg);opacity:.9}
+.gl{display:flex;justify-content:space-between;font:500 10px var(--mono);color:var(--mute);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--panel2);border-radius:10px;padding:8px 9px;min-width:0}
+.stats b{display:block;font:600 14px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span{font-size:10px;color:var(--mute);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.bars{display:grid;gap:5px}
+.br{display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;font:500 11px var(--mono)}
+.br .t{height:8px;border-radius:4px;background:var(--panel2);position:relative;overflow:hidden}
+.br .t i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.br .t u{position:absolute;top:0;bottom:0;width:1.5px;background:var(--bad);opacity:.7}
+.br em{font-style:normal;color:var(--mute);text-align:right}
+#monthBars{width:100%;height:54px;display:block}
+.calls{list-style:none;padding:0;display:grid;gap:0;font:11px/1.35 var(--mono)}
+.calls li{display:grid;grid-template-columns:28px 70px 1fr auto;gap:6px;padding:5px 0;border-top:1px solid var(--line);align-items:center}
+.calls li:first-child{border-top:0}
+.calls .s{padding:2px 6px;border-radius:5px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.s.live{color:var(--research);background:color-mix(in srgb,var(--research) 15%,transparent)}
+.s.projected{color:var(--mute);background:var(--panel2)}
+.s.economy{color:var(--ceo);background:color-mix(in srgb,var(--ceo) 15%,transparent)}
+.s.blocked,.s.error{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.meter details{border-top:1px solid var(--line);padding-top:10px}
+.meter summary{cursor:pointer;font:600 12px var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.lim{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13px}
+.lim select,.lim input{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:500 12px var(--mono);width:112px}
+.algo{margin-top:10px;font-size:12.5px;color:var(--mute);display:grid;gap:8px}
+.algo ol{padding-left:18px;display:grid;gap:5px}
+.algo code{font-family:var(--mono);color:var(--ink);font-size:11.5px}
+</style>
+<section class="card meter" aria-label="AI token usage and limits">
+  <div class="mh"><span class="lbl">AI token usage &amp; limits</span><span class="zone z-normal" id="zone">NORMAL</span></div>
+  <div>
+    <div class="big" id="mUsed">0 <small>/ 50,000 tokens</small></div>
+    <div class="gauge" style="margin-top:8px"><i id="mBar"></i><b style="left:70%"></b><b style="left:90%"></b></div>
+    <div class="gl"><span>0</span><span style="margin-left:auto;margin-right:12%">economy 70%</span><span style="margin-right:3%">critical 90%</span><span>stop</span></div>
+  </div>
+  <div class="stats">
+    <div><span>Calls</span><b id="mCalls">0</b></div>
+    <div><span>Input tok</span><b id="mIn">0</b></div>
+    <div><span>Output tok</span><b id="mOut">0</b></div>
+    <div><span>Est. cost</span><b id="mCost">₹0</b></div>
+    <div><span>Blocked</span><b id="mBlocked">0</b></div>
+    <div><span>Tok saved</span><b id="mSaved">0</b></div>
+  </div>
+  <div class="pitch" id="mNote">Counting starts when you launch. In SIMULATED mode the meter shows projected usage: what the same run would consume with Live AI.</div>
+  <div><div class="lbl" style="margin-bottom:8px">By agent · red tick = per-agent cap</div><div class="bars" id="mAgents"></div></div>
+  <div><div class="lbl" style="margin-bottom:6px">By month</div><svg id="monthBars" viewBox="0 0 240 54" preserveAspectRatio="none" aria-label="Tokens used per month"></svg></div>
+  <div><div class="lbl" style="margin-bottom:6px">Recent AI calls</div><ul class="calls" id="mCallsList"><li><span></span><span></span><span style="color:var(--mute)">No calls yet</span><span></span></li></ul></div>
+  <details>
+    <summary>Usage restrictions</summary>
+    <div class="lim">
+      <label for="lBudget">Token budget per company run</label><select id="lBudget"><option value="10000">10K</option><option value="25000">25K</option><option value="50000" selected>50K</option><option value="100000">100K</option><option value="250000">250K</option><option value="1000000">1M</option></select>
+      <label for="lShare">Max share for one agent</label><select id="lShare"><option value="0.2">20%</option><option value="0.3" selected>30%</option><option value="0.5">50%</option><option value="1">No cap</option></select>
+      <label for="lRpm">Rate limit (calls / minute)</label><select id="lRpm"><option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="60">60</option></select>
+      <label for="lOut">Max output per call (tokens)</label><select id="lOut"><option value="60">60</option><option value="120" selected>120</option><option value="200">200</option></select>
+      <label for="lIn">₹ per 1M input tokens <span class="sub">(assumed, edit to your plan)</span></label><input id="lIn" type="number" min="0" step="1" value="85">
+      <label for="lOutR">₹ per 1M output tokens <span class="sub">(assumed)</span></label><input id="lOutR" type="number" min="0" step="1" value="425">
+    </div>
+  </details>
+  <details>
+    <summary>How tokens are counted &amp; limited</summary>
+    <div class="algo">
+      <p>Claude's in-page call returns text, not a token count, so every number here is an <b>estimate</b> worked out from the text sent and received.</p>
+      <ol>
+        <li><b>Estimate:</b> <code>tokens = ⌈latin_chars ÷ 4⌉ + ⌈indic_chars ÷ 1.5⌉ + 8</code>. Indian-script text (Telugu, Hindi…) costs roughly 2–3× more tokens per character than English.</li>
+        <li><b>Reserve before calling:</b> <code>need = input_estimate + max_output</code>.</li>
+        <li><b>Gate checks, in order:</b> budget left ≥ need → zone allows this caller (critical zone: CEO only) → the agent's total + need ≤ its share cap → calls in the last 60 s &lt; rate limit. Any failure → <i>blocked</i>: no AI call; the agent uses its simulated text and the reserved tokens count as saved.</li>
+        <li><b>Zones by budget used:</b> &lt;70% normal · 70–90% <i>economy</i> (context cut to 3 team notes, replies capped at 25 words, output reserve halved) · 90–100% <i>critical</i> (only the CEO's month-end decision uses AI) · 100% <i>stop</i> (everything simulated).</li>
+        <li><b>Record after calling:</b> input estimate + estimate of the reply text, added to the totals, the agent, the month and the cost: <code>₹ = in × rate_in/1M + out × rate_out/1M</code>.</li>
+      </ol>
+      <p>The meter is a separate <code>TokenMeter</code> block in the code, so the same logic can be dropped into any other PWA that calls an AI model.</p>
+    </div>
+  </details>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.k{padding:12px 13px;display:grid;gap:4px;min-width:0}
+.k .v{font:600 20px/1.1 var(--mono);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k .v.bad{color:var(--bad)}
+.k .d{font-size:11px;color:var(--mute);font-family:var(--mono)}
+.k svg{width:100%;height:26px;display:block}
+</style>
+<section aria-label="Company metrics">
+  <div class="lbl" style="margin:0 2px 10px">Company metrics <span style="opacity:.7">· simulated numbers</span></div>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<style>
+.feed{padding:12px 14px;display:grid;gap:8px}
+.fl{list-style:none;padding:0;display:grid;gap:0;max-height:440px;overflow:auto}
+.fl li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;animation:in .35s ease}
+.fl li:first-child{border-top:0}
+.fl time{font:500 11px var(--mono);color:var(--mute);padding-top:2px}
+.fl .who{font:600 12px var(--mono)}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+</style>
+<section class="card feed" aria-label="Activity feed">
+  <span class="lbl">Activity feed</span>
+  <ul class="fl" id="feed"></ul>
+</section>
+</div>
+</div>
+
+<style>
+.foot{text-align:center;color:var(--mute);font-size:12px;padding:26px 0 10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sh{width:min(560px,100%);max-height:78vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:3px solid var(--c)}
+.sh h3{font:700 20px var(--disp)}
+.sh .log{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px;font:13px/1.45 var(--mono);color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;transition:.3s;z-index:30;max-width:90vw;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<footer class="foot">Designed &amp; Architected by Krishnamurthy Kandregula · Made by Claude</footer>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="card sh" id="sh">
+    <div class="ag-h"><div class="av" id="shAv"></div><div><h3 id="shT"></h3><small class="sub" id="shR"></small></div><button class="btn" id="shX" style="margin-left:auto">Close</button></div>
+    <div class="bar" style="margin-top:14px"><button class="btn pri" id="nudge">⚡ Nudge (work 30% faster)</button><button class="btn" id="ask">Ask for status</button><button class="btn" id="unload" hidden>Unload</button></div>
+    <ul class="log" id="shLog"></ul>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.round(R(a,b)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=v=>{const s=v<0?'−':'';v=Math.abs(v);return s+(v>=1e7?'₹'+(v/1e7).toFixed(2)+' Cr':v>=1e5?'₹'+(v/1e5).toFixed(1)+' L':'₹'+Math.round(v/1e3)+'K')};
+
+const AG={
+  founder:{n:'You',role:'Founder',s:'YOU',x:300,y:222},
+  ceo:{n:'CEO',role:'Strategy & planning',s:'CEO',x:300,y:62},
+  research:{n:'Research',role:'Market research',s:'RES',x:92,y:142},
+  marketing:{n:'Marketing',role:'Campaigns & content',s:'MKT',x:508,y:142},
+  dev:{n:'Developer',role:'Builds the product',s:'DEV',x:92,y:318},
+  sales:{n:'Sales',role:'Finds customers',s:'SAL',x:508,y:318},
+  finance:{n:'Finance',role:'Revenue & costs',s:'FIN',x:300,y:388}
+};
+const DEPTS=['ceo','research','marketing','dev','sales','finance'];
+const LINKS=[['ceo','research'],['ceo','marketing'],['ceo','dev'],['ceo','sales'],['ceo','finance'],['research','marketing'],['research','dev'],['research','sales'],['dev','marketing'],['marketing','sales'],['sales','finance'],['dev','finance'],['marketing','finance']];
+
+/* Stakeholders: outside the company, review an agent's output once a month, then steer it. phase = step they act in. */
+const SH={
+  investor:{n:'Investor',role:'Board seat · watches burn & growth',s:'INV',x:40,y:34,watch:['ceo','finance'],phase:5,dur:3,src:'finance',lbl:'Monthly P&L',prefers:s=>s.runway!==null&&s.runway<8?'lean':'mkt'},
+  advisor:{n:'Advisor',role:'Mentor · reviews strategy & research',s:'ADV',x:560,y:34,watch:['ceo','research','dev'],phase:2,dur:3,src:'research',lbl:'Research for review',prefers:()=>'dev'},
+  customer:{n:'Customer',role:'Pilot customer · tests every release',s:'CUS',x:560,y:404,watch:['dev','sales','marketing'],phase:3,dur:3,src:'dev',lbl:'New release',prefers:s=>s.feats<4?'dev':'sales'},
+  compliance:{n:'Compliance',role:'Legal & data-privacy review',s:'CMP',x:40,y:404,watch:['finance','marketing','dev'],phase:3,dur:2.5,src:'marketing',lbl:'Campaign for review',prefers:()=>'lean'}
+};
+const loaded=new Set();
+const N=k=>AG[k]||SH[k];
+const col=k=>k==='founder'?'fo':AG[k]?k:'stk';
+
+const PRESETS={
+ kirana:{name:'KiranaVoice',pitch:'Voice ordering for neighbourhood kirana stores',seg:'kirana owners',price:499,
+  feats:['Telugu voice order capture','WhatsApp order sync','Udhaar credit ledger','Low-stock alerts','UPI payment links','Daily sales summary','Distributor reorder','Hindi voice support'],
+  pains:['writing orders by hand','chasing udhaar payments','missed WhatsApp orders','stock running out'],
+  camps:['Festive offer reels','Distributor co-marketing','Street demo van','Regional YouTube shorts','Kirana WhatsApp groups'],
+  comps:['generic billing apps','distributor apps','paper registers']},
+ clinic:{name:'ClinicDesk',pitch:'WhatsApp appointment booking for small clinics',seg:'single-doctor clinics',price:999,
+  feats:['WhatsApp booking bot','Token queue display','SMS reminders','Prescription PDFs','Follow-up nudges','Payment at booking','Patient history view','Multi-doctor calendar'],
+  pains:['phone lines always busy','no-show patients','crowded waiting rooms','lost patient records'],
+  camps:['Doctor association talks','Google Maps profile drive','Pharmacy referral cards','Case-study reels'],
+  comps:['big hospital apps','receptionist + register','generic calendars']},
+ tutor:{name:'TutorLoop',pitch:'AI homework helper for Telugu-medium students',seg:'parents of Class 6–10 students',price:199,
+  feats:['Photo-to-solution','Telugu explanations','Weekly parent report','Exam practice packs','Voice doubt solving','Streaks & rewards','Teacher dashboard','Offline mode'],
+  pains:['no help at home after school','costly tuition','English-only apps','exam anxiety'],
+  camps:['School-gate demos','Parent WhatsApp forwards','Exam-season ads','Teacher ambassador plan'],
+  comps:['tuition centres','English-only edtech','YouTube lessons']}
+};
+const CITIES=['Hyderabad','Vijayawada','Warangal','Guntur','Vizag','Karimnagar','Nellore','Tirupati'];
+
+let cfg, st, sel='kirana', speed=1;
+
+/* ---------- TokenMeter: reusable estimate + budget gate for any AI-powered PWA ---------- */
+const TokenMeter={
+  cfg:{budget:50000,share:.3,rpm:30,maxOut:120,rateIn:85,rateOut:425},
+  reset(){this.inT=0;this.outT=0;this.calls=0;this.blocked=0;this.saved=0;this.by={};this.byMonth={};this.log=[];this.ts=[]},
+  est(text){text=String(text||'');const indic=(text.match(/[\u0900-\u0DFF]/g)||[]).length;return Math.ceil((text.length-indic)/4)+Math.ceil(indic/1.5)+8},
+  used(){return this.inT+this.outT},
+  pct(){return this.used()/this.cfg.budget},
+  zone(){const p=this.pct();return p>=1?'stopped':p>=.9?'critical':p>=.7?'economy':'normal'},
+  outReserve(){return this.zone()==='economy'?Math.round(this.cfg.maxOut/2):this.cfg.maxOut},
+  check(who,inT){
+    const need=inT+this.outReserve(), B=this.cfg.budget, z=this.zone();
+    if(this.used()+need>B)return {ok:false,reason:'budget used up'};
+    if(z==='critical'&&who!=='ceo')return {ok:false,reason:'critical zone: CEO only'};
+    if((this.by[who]||0)+need>this.cfg.share*B)return {ok:false,reason:'agent share cap'};
+    const now=Date.now();this.ts=this.ts.filter(t=>now-t<60000);
+    if(this.ts.length>=this.cfg.rpm)return {ok:false,reason:'rate limit'};
+    this.ts.push(now);return {ok:true,need};
+  },
+  record(who,inT,outT,status,reason,saved){
+    const m=(typeof st!=='undefined'&&st.month)||0;
+    if(status==='blocked'){this.blocked++;this.saved+=saved||0}else{this.inT+=inT;this.outT+=outT;this.calls++;this.by[who]=(this.by[who]||0)+inT+outT;this.byMonth[m]=(this.byMonth[m]||0)+inT+outT}
+    this.log.unshift({m,who,inT,outT,status,reason});if(this.log.length>40)this.log.pop();
+    renderMeter();
+  },
+  cost(){return this.inT*this.cfg.rateIn/1e6+this.outT*this.cfg.rateOut/1e6}
+};
+TokenMeter.reset();
+
+/* ---------- Live AI (Claude via the artifact's sample capability) ---------- */
+let AI=null, aiCool=0;
+const aiOn=()=>!!AI&&$('#ai').checked;
+function setMode(){const m=$('#mode');m.textContent=aiOn()?'LIVE AI':'SIMULATED';m.classList.toggle('live',aiOn())}
+(async()=>{try{if(window.claude&&window.claude.use){AI=await window.claude.use('sample');if(AI){$('#aiWrap').hidden=false;setMode()}}}catch(e){}})();
+/* Every AI call passes the meter. In simulated mode it records a projection using `fallback` as the would-be reply. */
+async function ask(prompt,json,who='ceo',fallback=''){
+  const M=TokenMeter, inT=M.est(prompt), v=M.check(who,inT);
+  if(!v.ok){M.record(who,0,0,'blocked',v.reason,inT+M.outReserve());return null}
+  const tag=M.zone()==='economy'?'economy':'live';
+  if(!aiOn()||Date.now()<aiCool){M.record(who,inT,M.est(fallback||'x'.repeat(240)),'projected');return null}
+  try{
+    let r,out;
+    if(json){r=await AI.json(prompt,{modelTier:'quick'});out=JSON.stringify(r)}
+    else{const x=await AI(prompt,{modelTier:'quick'});r=(x&&x.text||'').trim()||null;out=r||''}
+    M.record(who,inT,M.est(out),tag);return r;
+  }catch(e){
+    M.record(who,inT,e&&e.text?M.est(e.text):0,'error',e&&e.code||'error');
+    if(e&&e.code==='not_granted'){$('#ai').checked=false;setMode();toast('Live AI not allowed here, using simulation')}
+    else if(e&&e.code==='rate_limited'){aiCool=Date.now()+25000;toast('AI is busy, simulating for a moment')}
+    return null;
+  }
+}
+function teamCtx(max=10){
+  const lines=[];
+  DEPTS.forEach(d=>{const l=st.logs[d]&&st.logs[d][0];if(l)lines.push(`- ${AG[d].n}: ${l.replace(/^M\d+ · /,'')}`)});
+  loaded.forEach(k=>{const l=st.logs[k]&&st.logs[k][0];if(l)lines.push(`- Stakeholder ${SH[k].n}: ${l.replace(/^M\d+ · /,'')}`)});
+  return lines.slice(0,max).join('\n')||'- (nothing yet, first month)';
+}
+async function narrate(k,task,facts){
+  const a=N(k), isS=!!SH[k]; if(!a)return facts;
+  const eco=TokenMeter.zone()==='economy';
+  const p=`${isS?`You are ${a.n}, an outside stakeholder (${a.role}${a.care?'; you care about: '+a.care:''}) of`:`You are the ${a.n} agent (${a.role}) at`} ${cfg.name}, an Indian startup: ${cfg.pitch}. Customers: ${cfg.seg}, paying ₹${cfg.price}/month. Month ${st.month} of year one.
+Your task now: ${task}.
+Company state: ${st.cust} customers, MRR ${inr(st.mrr)}, cash ${inr(st.cash)}, ${st.feats} features shipped.
+Latest from the team:
+${teamCtx(eco?3:10)}
+Simulation result for your task (keep these exact numbers; invent no other metrics): ${facts}
+Write your update to the founder in ${eco?'1 sentence, under 25 words':'1–2 sentences, under 45 words'}, specific to this product and the Indian market. Plain text, no preamble, no markdown, no quotes.`;
+  const t=await ask(p,false,k,facts.length<120?facts+' '.repeat(120):facts);return t?t.slice(0,360):facts;
+}
+
+/* ---------- presets & stakeholder UI ---------- */
+function renderPresets(){
+  const box=$('#presets');box.innerHTML='';
+  [...Object.entries(PRESETS),['custom',{name:'Your real idea',pitch:'Type your own startup'}]].forEach(([k,p])=>{
+    const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',k===sel);
+    b.innerHTML=`${esc(p.name)}<small>${esc(p.pitch)}</small>`;
+    b.onclick=()=>{if(st&&st.running)return toast('Reset first to switch startups');sel=k;renderPresets()};
+    box.appendChild(b);
+  });
+  $('#custom').classList.toggle('on',sel==='custom');
+  const p=PRESETS[sel];
+  $('#pitch').innerHTML=p?`<b>${esc(p.name)}</b> · ${esc(p.pitch)} · selling to ${esc(p.seg)} at ₹${p.price}/month`
+    :(AI?'Name your startup and describe it in one line. With Live AI on, Claude works out the customers, price, features and campaigns for it.':'Name your startup and describe it in one line.');
+}
+function renderStkChips(){
+  const box=$('#stkChips');box.innerHTML='';
+  const all=[...Object.keys(SH).filter(k=>k!=='custom'),'custom'];
+  all.forEach(k=>{
+    const s=SH[k], on=loaded.has(k);
+    const b=document.createElement('button');b.className='chip s';b.setAttribute('aria-pressed',on);
+    b.innerHTML=k==='custom'&&!s?`+ Custom stakeholder<small>Anyone who should supervise</small>`:`${on?'✓ ':''}${esc(s.n)}<small>${esc(s.role)}</small>`;
+    b.onclick=()=>{
+      if(k==='custom'&&!SH.custom){$('#stkCustom').classList.toggle('on');$('#sName').focus();return}
+      on?unloadStk(k):loadStk(k);
+    };
+    box.appendChild(b);
+  });
+}
+function loadStk(k){loaded.add(k);buildStk();renderStkChips();renderAgents();if(st.running){log(k,'joined as a stakeholder and will review work from '+SH[k].watch.map(w=>AG[w].n).join(', ')+'.')}}
+function unloadStk(k){loaded.delete(k);if(k==='custom')delete SH.custom;buildStk();renderStkChips();renderAgents()}
+$('#sAdd').onclick=()=>{
+  const n=$('#sName').value.trim(), c=$('#sCare').value.trim();
+  if(!n)return toast('Give the stakeholder a name');
+  SH.custom={n,role:c||'Outside stakeholder',care:c,s:n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'STK',x:40,y:222,watch:['ceo'],phase:5,dur:3,src:'ceo',lbl:'Month summary',prefers:()=>recommend()};
+  $('#stkCustom').classList.remove('on');$('#sName').value='';$('#sCare').value='';loadStk('custom');
+};
+function buildCfg(){
+  if(sel!=='custom')return JSON.parse(JSON.stringify(PRESETS[sel]));
+  const n=$('#cName').value.trim()||'NovaCo', p=$('#cPitch').value.trim()||'An AI tool for small businesses';
+  return {name:n,pitch:p,seg:'early-adopter SMEs',price:799,
+    feats:['Onboarding flow','Core AI workflow','WhatsApp integration','Analytics dashboard','Team accounts','Payments','Mobile app shell','Vernacular support'],
+    pains:['too much manual work','tools are too complex','no local-language support','high cost of existing tools'],
+    camps:['Founder-led LinkedIn posts','SME community webinars','Referral programme','Short-video demos'],
+    comps:['spreadsheets','enterprise suites','local agencies']};
+}
+
+/* ---------- network SVG ---------- */
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const edgeEls={}; let stkEdgeEls={};
+const key=(a,b)=>[a,b].sort().join('|');
+function drawNode(k,a,parent,small){
+  const r=small?20:k==='founder'?36:30, c=`var(--${col(k)})`;
+  const g=el('g',{class:'node'+(small?' sm':''),id:'n-'+k,tabindex:0,role:'button','aria-label':a.n},parent);
+  g.style.color=c;
+  el('circle',{cx:a.x,cy:a.y,r:r+8,class:'ring',stroke:c},g);
+  a.C=2*Math.PI*(r+4);
+  a.pr=el('circle',{cx:a.x,cy:a.y,r:r+4,class:'prog',stroke:c,'stroke-dasharray':a.C.toFixed(1),'stroke-dashoffset':a.C.toFixed(1)},g);
+  el('circle',{cx:a.x,cy:a.y,r,class:'disc',stroke:c},g);
+  const t=el('text',{x:a.x,y:a.y+(small?3.5:4.5),class:'ini',fill:c},g);t.textContent=a.s;
+  const below=true;
+  const n=el('text',{x:a.x,y:below?a.y+r+(small?15:22):a.y-r-8,class:'nm'},g);
+  n.textContent=k==='founder'?'Founder (you)':small?a.n.slice(0,12):a.n+' agent';
+  if(k!=='founder'){g.onclick=()=>openSheet(k);g.onkeydown=e=>{if(e.key==='Enter')openSheet(k)}}
+}
+function buildNet(){
+  const E=$('#edges'),Nd=$('#nodes');
+  DEPTS.forEach(d=>{const a=AG.founder,b=AG[d];edgeEls[key('founder',d)]=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'edge sup'},E)});
+  LINKS.forEach(([x,y])=>{const a=AG[x],b=AG[y];edgeEls[key(x,y)]=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'edge'},E)});
+  Object.entries(AG).forEach(([k,a])=>drawNode(k,a,Nd,false));
+}
+function buildStk(){
+  const E=$('#stkEdges'),Nd=$('#stkNodes');E.innerHTML='';Nd.innerHTML='';stkEdgeEls={};
+  loaded.forEach(k=>{const s=SH[k];
+    s.watch.forEach(w=>{const b=AG[w];stkEdgeEls[key(k,w)]=el('line',{x1:s.x,y1:s.y,x2:b.x,y2:b.y,class:'edge stk'},E)});
+    drawNode(k,s,Nd,true);
+  });
+}
+let parts=[];
+function send(from,to,label){
+  const a=N(from),b=N(to); if(!a||!b)return;
+  const c=`var(--${col(from)})`;
+  const g=el('g',{},$('#parts'));
+  const tail=el('circle',{r:3,fill:c,opacity:.35},g), dot=el('circle',{r:5.5,fill:c},g);
+  const ed=edgeEls[key(from,to)]||stkEdgeEls[key(from,to)]; if(ed){ed.classList.add('hot');ed.style.stroke=c}
+  parts.push({a,b,g,dot,tail,t:0,ed});
+  log(from,`→ ${to==='founder'?'You':b.n}: ${label}`);
+}
+
+/* ---------- state ---------- */
+function fresh(){
+  return {running:false,paused:false,month:0,phase:-1,jobs:[],gate:null,over:false,
+    cash:5e6,mrr:0,cust:0,leads:0,feats:0,reach:0,burn:0,runway:null,newDeals:0,target:0,
+    team:260000,devN:1,mkt:1,sales:1,priceX:1,fit:1,adSpend:0,penalty:1,bonusLeads:0,
+    featQ:[],curFeat:'',lastFeat:'',camp:'',hist:{cash:[5e6],mrr:[0],cust:[0]},logs:{},nudged:{}};
+}
+const logsOf=k=>st.logs[k]||(st.logs[k]=[]);
+
+/* ---------- jobs: agents in one phase run in parallel; done() returns the facts ---------- */
+const job=(a,task,dur,msgs,done)=>({a,task,dur,msgs,done,p:0});
+function deptPhases(){
+  const s=st,c=cfg;
+  return [
+   ()=>[job('ceo',`Setting Month ${s.month} OKRs`,3.2,[['founder','ceo','Founder brief: grow '+c.name]],()=>{
+      s.target=s.cust+Math.max(4,Math.round((s.cust*.35+5)*s.mkt));
+      return `OKRs: reach ${s.target} customers, ship 1 feature, keep runway above 6 months`;})],
+   ()=>{s.curFeat=s.featQ.shift()||('v'+(s.feats+1)+' improvements');return [
+      job('research','Market & competitor scan',5,[['ceo','research','Research brief']],()=>{
+        s.fit=Math.min(1.5,R(.85,1.2)*(1+s.feats*.03));
+        return `Interviewed ${RI(8,25)} ${c.seg}. #1 pain: ${pick(c.pains)}. Main competitor type: ${pick(c.comps)}.`}),
+      job('dev','Building: '+s.curFeat,6,[['ceo','dev','Build ticket: '+s.curFeat]],()=>`"${s.curFeat}" code complete, in review`),
+      job('finance','Allocating monthly budget',3,[['ceo','finance','Budget request']],()=>{
+        s.adSpend=Math.round(60000*s.mkt); return `Ad budget ${inr(s.adSpend)}, team cost ${inr(s.team+(s.devN-1)*150000)}`})]},
+   ()=>{s.camp=pick(c.camps);return [
+      job('marketing','Campaign: '+s.camp,5,[['ceo','marketing','Campaign brief'],['research','marketing','Buyer personas']],()=>{
+        s.reach=Math.round(s.adSpend/R(4,6.5)*s.fit*(1+s.feats*.07)*s.penalty); s.penalty=1;
+        return `"${s.camp}" reached ${s.reach.toLocaleString('en-IN')} people`}),
+      job('sales','Building prospect list',4,[['ceo','sales','Customer targets'],['research','sales','Ideal customer profile']],()=>`${RI(30,90)} ${c.seg} shortlisted in ${pick(CITIES)} and ${pick(CITIES)}`),
+      job('dev','QA & release',3.2,[['research','dev','Top feature asks']],()=>{
+        s.feats+=1; s.lastFeat=s.curFeat;
+        if(s.devN>1&&s.featQ.length&&Math.random()<.5*(s.devN-1)){s.feats+=1;const x=s.featQ.shift();return `Shipped "${s.curFeat}" and "${x}" (second developer)`}
+        return `Shipped "${s.curFeat}", ${RI(40,140)} tests passing`})]},
+   ()=>[
+      job('marketing','Content & retargeting',3.5,[['dev','marketing','Release notes']],()=>{
+        s.leads=Math.round(s.reach*.02*s.fit)+s.bonusLeads; s.bonusLeads=0; return `${s.leads} qualified leads handed to Sales`}),
+      job('sales','Outreach & demos',5.5,[['marketing','sales','Fresh leads']],()=>{
+        const demos=Math.round(s.leads*R(.35,.5)), deals=Math.max(0,Math.round(s.leads*.15*s.sales*s.fit));
+        const churn=Math.round(s.cust*.03); s.cust=Math.max(0,s.cust+deals-churn); s.newDeals=deals;
+        s.mrr=Math.round(s.cust*c.price*s.priceX);
+        return `${s.leads} leads, ${demos} demos, ${deals} closed${churn?`, ${churn} churned`:''}`})],
+   ()=>[job('finance','Closing the books',4,[['sales','finance','Bookings'],['dev','finance','Cloud bill'],['marketing','finance','Ad spend']],()=>{
+      s.burn=s.team+(s.devN-1)*150000+s.adSpend+8000*s.feats; s.cash+=s.mrr-s.burn;
+      const net=s.burn-s.mrr; s.runway=net>0?Math.max(0,s.cash/net):Infinity;
+      ['cash','mrr','cust'].forEach(k=>s.hist[k].push(s[k]));
+      return `MRR ${inr(s.mrr)}, burn ${inr(s.burn)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}`})],
+   ()=>[job('ceo','Monthly review',3,[['finance','ceo','P&L report']],()=>{
+      const hit=s.cust>=s.target; return `${hit?'Hit':'Missed'} the customer target (${s.cust} of ${s.target}). Preparing a decision for the founder.`})]
+  ];
+}
+const STK_DONE={
+  investor:s=>{
+    if(s.runway!==null&&s.runway<6){s.mkt*=.9;send('investor','ceo','Board concern');return `Runway is only ${s.runway.toFixed(1)} months. Asked the CEO to cut ad spend by 10%.`}
+    if(s.month%3===0&&s.mrr>0&&Math.random()<.6){s.cash+=2e6;s.hist.cash[s.hist.cash.length-1]=s.cash;send('investor','finance','₹20 L follow-on');return `Happy with growth to ${s.cust} customers; committed a ₹20 L follow-on cheque.`}
+    send('investor','ceo','Board feedback');return `Reviewed the P&L (MRR ${inr(s.mrr)}, burn ${inr(s.burn)}). Expects ${s.target+3} customers next month.`},
+  advisor:s=>{s.fit=Math.min(1.5,s.fit*1.06);send('advisor','ceo','Strategy advice');return `Told the team to focus on "${pick(cfg.pains)}" for ${cfg.seg}. Product fit +6%.`},
+  customer:s=>{
+    const r=RI(5,9);if(r>=7)s.fit=Math.min(1.5,s.fit*1.05);
+    let req=s.featQ.length?s.featQ.splice(RI(0,s.featQ.length-1),1)[0]:'faster support';s.featQ.unshift(req);
+    send('customer','dev','Feature request');
+    if(r>=8){const b=RI(5,15);s.bonusLeads+=b;send('customer','sales',`${b} referrals`)}
+    return `Rated "${s.lastFeat||'the product'}" ${r}/10 and asked for "${req}" next${r>=8?'; referring other '+cfg.seg:''}.`},
+  compliance:s=>{
+    send('compliance','marketing','Compliance review');
+    if(Math.random()<.3){s.penalty*=.9;return `Flagged consent wording in "${s.camp}". Fixed; next campaign reach −10%.`}
+    return `Cleared "${s.camp}" and data handling for "${s.lastFeat||'the app'}". No issues.`},
+  custom:s=>{send('custom','ceo','Stakeholder view');return `Reviewed Month ${s.month} with a focus on ${SH.custom.care||'overall progress'}. Customers ${s.cust}, MRR ${inr(s.mrr)}.`}
+};
+function phaseCount(){return 6}
+function buildPhase(i){
+  const jobs=deptPhases()[i]();
+  loaded.forEach(k=>{const s=SH[k];if(s.phase===i)jobs.push(job(k,'Reviewing: '+s.lbl.toLowerCase(),s.dur,[[s.src,k,s.lbl]],()=>STK_DONE[k](st)))});
+  return jobs;
+}
+
+/* ---------- decisions ---------- */
+const DEC={
+  mkt:{t:'Pour fuel into marketing',d:'Ad budget +60%. More reach and leads, higher burn.',f:s=>{s.mkt=Math.min(4,s.mkt*1.6)}},
+  dev:{t:'Hire another developer',d:'+₹1.5 L/month. Ships extra features, product fits better.',f:s=>{s.devN+=1}},
+  sales:{t:'Go upmarket',d:'Bigger customers: price ×1.4, but fewer deals close.',f:s=>{s.priceX*=1.4;s.sales*=.82}},
+  lean:{t:'Tighten the burn',d:'Ad budget −30%, team cost −₹40K. Slower growth, longer runway.',f:s=>{s.mkt=Math.max(.4,s.mkt*.7);s.team=Math.max(150000,s.team-40000)}}
+};
+function recommend(){const s=st;if(s.runway!==null&&s.runway<8)return 'lean';if(s.feats<3)return 'dev';if(s.cust<15)return 'mkt';return s.devN<2?'dev':'sales'}
+async function openGate(){
+  const s=st, rec=recommend(); const keys=Object.keys(DEC).filter(k=>k!==rec).sort(()=>Math.random()-.5).slice(0,2); keys.splice(RI(0,2),0,rec);
+  const views=[...loaded].map(k=>({k,who:SH[k].n,pick:keys.includes(SH[k].prefers(s))?SH[k].prefers(s):rec,note:''}));
+  s.gate={rec,keys,left:8,why:'',views,thinking:aiOn()};
+  send('ceo','founder','Decision needed for Month '+(s.month+1));
+  setPhase('Waiting on founder decision'); renderAgents(); renderDesk();
+  {
+    const g=s.gate;
+    const r=await ask(`You are the CEO agent of ${cfg.name}, an Indian startup: ${cfg.pitch}. Customers: ${cfg.seg} at ₹${cfg.price}/month.
+End of month ${s.month}: ${s.cust} customers (target was ${s.target}), MRR ${inr(s.mrr)}, monthly burn ${inr(s.burn)}, cash ${inr(s.cash)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}, ${s.feats} features shipped, ${s.devN} developer(s).
+Team notes:
+${teamCtx()}
+Options for next month:
+${keys.map(k=>`- ${k}: ${DEC[k].t}. ${DEC[k].d}`).join('\n')}
+Stakeholders: ${views.length?views.map(v=>`${v.who} (${SH[v.k].role}${SH[v.k].care?'; cares about '+SH[v.k].care:''})`).join('; '):'none'}.
+Return JSON only: {"rec": one of ${JSON.stringify(keys)}, "why": "one sentence, under 30 words, for the founder", "views": [{"who": stakeholder name, "pick": one of the option keys, "note": "under 14 words, in their voice"}]} with one entry per stakeholder listed (empty array if none).`,true,'ceo','{"rec":"mkt","why":"'+'x'.repeat(150)+'","views":['+views.map(()=>'{"who":"Investor","pick":"lean","note":"'+'x'.repeat(60)+'"}').join(',')+']}');
+    if(s.gate!==g)return;
+    if(r&&keys.includes(r.rec)){g.rec=r.rec;g.why=String(r.why||'').slice(0,240);
+      if(Array.isArray(r.views))g.views.forEach(v=>{const m=r.views.find(x=>x&&String(x.who).toLowerCase()===v.who.toLowerCase());if(m){if(keys.includes(m.pick))v.pick=m.pick;v.note=String(m.note||'').slice(0,120)}})}
+    if(g.thinking){g.thinking=false; renderDesk()}
+  }
+}
+function decide(k){
+  const s=st; if(!s.gate||s.gate.thinking)return; DEC[k].f(s); s.gate=null;
+  log('founder',`Decision: ${DEC[k].t}`); send('founder','ceo','Go: '+DEC[k].t);
+  toast('Decision sent to CEO'); renderDesk(); setTimeout(nextMonth,700/speed);
+}
+
+/* ---------- engine ---------- */
+async function start(){
+  cfg=buildCfg(); st=fresh(); st.running=true; st.booting=true; TokenMeter.reset(); renderMeter();
+  renderPresets(); $('#go').disabled=true; $('#pause').disabled=false; $('#curve').disabled=false;
+  $('#feed').innerHTML=''; log('founder',`Launched ${cfg.name}: ${cfg.pitch}. Seed cash ${inr(st.cash)}.`);
+  if(loaded.size)log('founder','Stakeholders loaded: '+[...loaded].map(k=>SH[k].n).join(', ')+'.');
+  renderDesk();
+  if(aiOn()){
+    setPhase('CEO agent is reading your idea…'); const ceo=$('#n-ceo'); ceo.classList.add('think');
+    const p=await ask(`Startup: ${cfg.name}: ${cfg.pitch}. Market: India.
+Return JSON only: {"mission": "one sentence", "seg": "target customer segment, max 5 words", "price": monthly price in INR as an integer, "feats": [8 short feature names in build order], "pains": [4 short customer pains], "camps": [4 short marketing campaign names], "comps": [3 competitor types]}`,true,'ceo');
+    ceo.classList.remove('think');
+    if(p){
+      const arr=(x,n)=>Array.isArray(x)&&x.length>=n?x.slice(0,8).map(v=>String(v).slice(0,48)):null;
+      if(sel==='custom'){
+        if(typeof p.seg==='string')cfg.seg=p.seg.slice(0,48);
+        if(Number.isFinite(+p.price)&&+p.price>0)cfg.price=Math.round(Math.min(50000,+p.price));
+        ['feats','pains','camps','comps'].forEach(f=>{const a=arr(p[f],3);if(a)cfg[f]=a});
+        renderPresets();$('#pitch').innerHTML=`<b>${esc(cfg.name)}</b> · ${esc(cfg.pitch)} · selling to ${esc(cfg.seg)} at ₹${cfg.price}/month <span class="mode live">PLANNED BY AI</span>`;
+      }
+      if(p.mission)log('ceo','Mission: '+String(p.mission).slice(0,200));
+    }
+  }
+  st.featQ=[...cfg.feats]; st.booting=false;
+  if(st.running)nextMonth();
+}
+function nextMonth(){
+  if(st.over||!st.running)return;
+  if(st.month>=12)return endGame(true);
+  st.month++; st.phase=-1; $('#monthNo').textContent=st.month; nextPhase();
+}
+function nextPhase(){
+  st.phase++;
+  if(st.phase>=phaseCount()){ if(st.cash<=0)return endGame(false); return openGate(); }
+  st.jobs=buildPhase(st.phase);
+  st.jobs.forEach(j=>{j.msgs.forEach(m=>send(...m)); if(st.nudged[j.a]){j.dur*=.7;delete st.nudged[j.a]} });
+  const n=st.jobs.length;
+  setPhase(`Month ${st.month} · step ${st.phase+1}/${phaseCount()} · ${n>1?n+' working in parallel':N(st.jobs[0].a).n+' working'}`);
+  renderAgents();
+}
+async function finishJob(j){
+  const facts=j.done();
+  if(aiOn()){j.think=true;renderAgents()} j.out=await narrate(j.a,j.task,facts);
+  j.think=false;j.fin=true;
+  if(!st.running&&!st.over)return;
+  logsOf(j.a).unshift(`M${st.month} · ${j.out}`);log(j.a,j.out);renderKpis();renderAgents();
+  if(st.jobs.length&&st.jobs.every(x=>x.fin)){const was=st.jobs;setTimeout(()=>{if(st.running&&!st.over&&st.jobs===was){st.jobs=[];nextPhase()}},350/speed)}
+}
+function endGame(win){
+  st.over=true; st.running=false; st.jobs=[]; $('#pause').disabled=true; $('#curve').disabled=true;
+  setPhase(win?'Year one complete':'Out of cash');
+  log('ceo',win?`Year one done: ${st.cust} customers, MRR ${inr(st.mrr)}, cash ${inr(st.cash)}.`:'We ran out of cash. Company wound down.');
+  $('#desk').innerHTML=`<span class="lbl">Founder's desk</span><h2>${win?'Year one complete 🎉':'Out of runway'}</h2>
+   <p>${esc(cfg.name)} finished with <b>${st.cust}</b> customers, MRR <b>${inr(st.mrr)}</b> and <b>${inr(st.cash)}</b> in the bank after ${st.month} months.</p>
+   <button class="btn pri" id="again">Run another company</button>`;
+  $('#again').onclick=resetAll;
+  renderAgents(); renderKpis();
+}
+function resetAll(){
+  if(st)st.running=false;
+  st=fresh(); parts.forEach(p=>p.g.remove()); parts=[];
+  $('#go').disabled=false;$('#pause').disabled=true;$('#curve').disabled=true;$('#pause').textContent='Pause';
+  $('#monthNo').textContent='0'; setPhase('Waiting for founder');
+  $('#feed').innerHTML='<li><time>--</time><span style="color:var(--mute)">Nothing yet. Launch the company to start the agents.</span></li>';
+  Object.values(edgeEls).concat(Object.values(stkEdgeEls)).forEach(e=>{e.classList.remove('hot');e.style.stroke=''});
+  document.querySelectorAll('.node').forEach(n=>n.classList.remove('work','think'));
+  cfg=buildCfg(); renderAgents(); renderKpis(); renderPresets(); renderDesk(); TokenMeter.reset(); renderMeter();
+}
+
+let last=performance.now(), gateAcc=0;
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(st&&st.running&&!st.paused){
+    const sdt=dt*speed;
+    if(st.gate){ if($('#auto').checked&&!st.gate.thinking){gateAcc+=sdt; if(gateAcc>=1){gateAcc=0;st.gate.left--; const cd=$('#cd'); if(cd)cd.textContent=`Autopilot: CEO decides in ${st.gate.left}s`; if(st.gate.left<=0)decide(st.gate.rec)}} }
+    else if(st.jobs.length){
+      st.jobs.forEach(j=>{ if(j.p>=1)return; j.p=Math.min(1,j.p+sdt/j.dur); if(j.p>=1)finishJob(j) });
+      paintProgress();
+    }
+    parts=parts.filter(p=>{p.t+=sdt/1.1; const t=Math.min(1,p.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,te=Math.max(0,e-.08);
+      p.dot.setAttribute('cx',p.a.x+(p.b.x-p.a.x)*e);p.dot.setAttribute('cy',p.a.y+(p.b.y-p.a.y)*e);
+      p.tail.setAttribute('cx',p.a.x+(p.b.x-p.a.x)*te);p.tail.setAttribute('cy',p.a.y+(p.b.y-p.a.y)*te);
+      if(t>=1){p.g.remove(); if(p.ed&&!parts.some(q=>q!==p&&q.ed===p.ed&&q.t<1)){p.ed.classList.remove('hot');p.ed.style.stroke=''} return false} return true});
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- rendering ---------- */
+function setPhase(t){$('#phase').textContent=t}
+function jobOf(a){return st&&st.jobs.find(j=>j.a===a)}
+function makeCard(k,box){
+  const a=N(k),isS=!!SH[k];const b=document.createElement('button');b.className='card ag'+(isS?' sk':'');b.id='ag-'+k;b.style.setProperty('--c',`var(--${col(k)})`);
+  b.innerHTML=`<div class="ag-h"><div class="av"></div><div><b></b><small></small></div><span class="st">Idle</span></div><div class="task"></div><div class="pb"><i></i></div><div class="out"></div>`;
+  b.querySelector('.av').textContent=a.s;b.querySelector('b').textContent=isS?a.n:a.n+' agent';b.querySelector('small').textContent=a.role;
+  b.onclick=()=>openSheet(k);box.appendChild(b);
+}
+function renderAgents(){
+  const box=$('#agents'); if(!box.children.length)DEPTS.forEach(d=>makeCard(d,box));
+  const sb=$('#stks'); const ids=[...loaded];
+  if(sb.dataset.ids!==ids.join()){sb.innerHTML='';ids.forEach(k=>makeCard(k,sb));sb.dataset.ids=ids.join()}
+  $('#stkSec').hidden=!ids.length;
+  [...DEPTS,...ids].forEach(k=>{const c=$('#ag-'+k);if(!c)return;const j=jobOf(k),lg=st&&st.logs[k]&&st.logs[k][0];
+    const s=c.querySelector('.st'), working=j&&j.p<1, thinking=j&&j.think;
+    s.className='st'+(thinking?' think':working?' work':lg?' done':'');
+    s.textContent=thinking?'Thinking':working?'Working':lg?'Done':'Idle';
+    c.querySelector('.task').textContent=j?(j.fin?'Handed off':j.task):(lg?'Waiting for next hand-off':'—');
+    c.querySelector('.out').textContent=lg?lg.replace(/^M\d+ · /,''):(SH[k]?'Will review '+SH[k].watch.map(w=>AG[w].n).join(', ')+' each month.':'Waiting for the first brief.');
+    c.querySelector('.pb i').style.width=(j?j.p*100:0)+'%';});
+  paintProgress();
+}
+function paintProgress(){
+  [...DEPTS,...loaded].forEach(k=>{const j=jobOf(k),a=N(k),n=$('#n-'+k);if(!n||!a.pr)return;
+    const w=j&&j.p<1,t=j&&j.think;n.classList.toggle('work',!!w);n.classList.toggle('think',!!t);
+    a.pr.setAttribute('stroke-dashoffset',(a.C*(1-(w?j.p:0))).toFixed(1));
+    const c=$('#ag-'+k); if(c&&j)c.querySelector('.pb i').style.width=j.p*100+'%';});
+}
+function spark(arr,c){
+  if(arr.length<2)return '<svg viewBox="0 0 100 26" aria-hidden="true"></svg>';
+  const mn=Math.min(...arr),mx=Math.max(...arr),rg=mx-mn||1;
+  const pts=arr.map((v,i)=>`${(i/(arr.length-1)*98+1).toFixed(1)},${(24-(v-mn)/rg*21).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${c})" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function renderKpis(){
+  const s=st, rw=s.runway;
+  const K=[
+    ['Cash in bank',inr(s.cash),s.cash<1e6,spark(s.hist.cash,'finance'),'Seed ₹50 L'],
+    ['MRR',inr(s.mrr),false,spark(s.hist.mrr,'sales'),s.cust?inr(Math.round(s.mrr/s.cust))+' per customer':'no revenue yet'],
+    ['Customers',s.cust,false,spark(s.hist.cust,'marketing'),s.newDeals?`+${s.newDeals} this month`:'—'],
+    ['Runway',rw===null?'—':rw===Infinity?'Profitable':rw.toFixed(1)+' mo',rw!==null&&rw<6,'',`burn ${s.burn?inr(s.burn)+'/mo':'—'}`],
+    ['Features shipped',s.feats,false,'',`${s.devN} developer${s.devN>1?'s':''}`],
+    ['Leads this month',s.leads,false,'',`reach ${s.reach.toLocaleString('en-IN')}`]
+  ];
+  $('#kpis').innerHTML=K.map(([l,v,b,sp,d])=>`<div class="card k"><span class="lbl">${l}</span><div class="v${b?' bad':''}">${v}</div>${sp}<div class="d">${d}</div></div>`).join('');
+}
+function renderDesk(){
+  const s=st,d=$('#desk');
+  if(s.gate){
+    const g=s.gate;
+    if(g.thinking){d.innerHTML=`<span class="lbl">Founder's desk · Month ${s.month} review</span><h2>CEO is weighing the options…</h2><p>${loaded.size?'Collecting stakeholder views too.':'Reading the team’s reports.'}</p>`;return}
+    const votes=k=>g.views.filter(v=>v.pick===k).map(v=>v.who);
+    d.innerHTML=`<span class="lbl">Founder's desk · Month ${s.month} review</span><h2>CEO: “Where do we push next month?”</h2>
+     <p>${s.cust} customers, MRR ${inr(s.mrr)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}.</p>
+     ${g.why?`<div class="why">${esc(g.why)}</div>`:''}
+     <div class="opts">${g.keys.map(k=>{const v=votes(k);return `<button class="opt${k===g.rec?' rec':''}" data-k="${k}"><b>${DEC[k].t}</b><span>${DEC[k].d}</span>${v.length?`<span class="vt">Backed by: ${v.map(esc).join(', ')}</span>`:''}</button>`}).join('')}</div>
+     ${g.views.some(v=>v.note)?`<ul class="views">${g.views.filter(v=>v.note).map(v=>`<li><b>${esc(v.who)}:</b> ${esc(v.note)}</li>`).join('')}</ul>`:''}
+     <div class="cd" id="cd">${$('#auto').checked?`Autopilot: CEO decides in ${g.left}s`:'Turn on Autopilot to let the CEO decide for you.'}</div>`;
+    d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>decide(b.dataset.k));
+  } else if(s.running){
+    d.innerHTML=`<span class="lbl">Founder's desk</span><h2></h2>
+     <p>Agents are working through Month ${s.month||1}. Tap any agent to nudge it or ask for status; tap a stakeholder for their view. At month-end the CEO brings you a decision${loaded.size?', with stakeholder votes':''}.</p>`;
+    d.querySelector('h2').textContent=cfg.name+' is running.';
+  } else if(!s.over){
+    d.innerHTML=`<span class="lbl">Founder's desk</span><h2>You're the founder.</h2><p>Pick a startup (or type your real idea), load any stakeholders, and launch. The CEO plans each month, the other five agents work in parallel and hand work to each other, stakeholders review and push back, and at month-end you make the call.</p>`;
+  }
+}
+function renderMeter(){
+  const M=TokenMeter,B=M.cfg.budget,u=M.used(),p=Math.min(1,u/B),z=M.zone(),fmt=n=>Math.round(n).toLocaleString('en-IN');
+  $('#mUsed').innerHTML=`${fmt(u)} <small>/ ${fmt(B)} tokens · ${Math.round(p*100)}%</small>`;
+  const bar=$('#mBar');bar.style.width=(p*100)+'%';bar.style.background=`var(--${z==='normal'?'research':z==='economy'?'ceo':'bad'})`;
+  const zn=$('#zone');zn.className='zone z-'+z;zn.textContent=z.toUpperCase();
+  $('#mCalls').textContent=fmt(M.calls);$('#mIn').textContent=fmt(M.inT);$('#mOut').textContent=fmt(M.outT);
+  const c=M.cost();$('#mCost').textContent=c<1?'₹'+c.toFixed(2):'₹'+c.toFixed(1);
+  $('#mBlocked').textContent=fmt(M.blocked);$('#mSaved').textContent=fmt(M.saved);
+  const live=aiOn();
+  $('#mNote').textContent=!M.calls&&!M.blocked?'Counting starts when you launch. In SIMULATED mode the meter shows projected usage: what the same run would consume with Live AI.'
+    :(live?'Live AI: estimated tokens of real Claude calls (quick tier).':'Simulated: projected tokens if this run used Live AI.')+(z==='economy'?' Economy mode: shorter prompts and replies.':z==='critical'?' Critical: only the CEO decision uses AI.':z==='stopped'?' Budget used up: all agents simulated.':'');
+  const ids=['ceo','research','marketing','dev','sales','finance',...Object.keys(M.by).filter(k=>!AG[k])];
+  const cap=M.cfg.share<1?M.cfg.share*B:0, mx=Math.max(cap*1.15,...ids.map(k=>M.by[k]||0),1);
+  $('#mAgents').innerHTML=ids.map(k=>{const v=M.by[k]||0,a=N(k)||{n:k};return `<div class="br"><span style="color:var(--${col(k)})">${esc(a.n.slice(0,10))}</span><span class="t"><i style="width:${v/mx*100}%;background:var(--${col(k)})"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:''}</span><em>${fmt(v)}</em></div>`}).join('');
+  const mb=Math.max(1,...Object.values(M.byMonth));let sv='';
+  for(let i=1;i<=12;i++){const v=M.byMonth[i]||0,h=v/mb*40;sv+=`<rect x="${(i-1)*20+3}" y="${44-h}" width="14" height="${Math.max(h,v?1.5:0)}" rx="2" fill="var(--research)" opacity="${st&&st.month===i?1:.55}"/><text x="${(i-1)*20+10}" y="53" font-size="7" text-anchor="middle" fill="var(--mute)" font-family="IBM Plex Mono">${i}</text>`}
+  sv+=`<line x1="0" x2="240" y1="44.5" y2="44.5" stroke="var(--line)"/>`;$('#monthBars').innerHTML=sv;
+  $('#mCallsList').innerHTML=M.log.length?M.log.slice(0,6).map(l=>`<li><span style="color:var(--mute)">M${l.m}</span><span style="color:var(--${col(l.who)})">${esc((N(l.who)||{n:l.who}).n.slice(0,9))}</span><span style="color:var(--mute)">${l.status==='blocked'?esc(l.reason):`${fmt(l.inT)} in → ${fmt(l.outT)} out`}</span><span class="s ${l.status}">${l.status}</span></li>`).join('')
+    :'<li><span></span><span></span><span style="color:var(--mute)">No calls yet</span><span></span></li>';
+}
+[['#lBudget','budget'],['#lShare','share'],['#lRpm','rpm'],['#lOut','maxOut'],['#lIn','rateIn'],['#lOutR','rateOut']].forEach(([id,k])=>{$(id).onchange=()=>{const v=+$(id).value;if(Number.isFinite(v)&&v>=0){TokenMeter.cfg[k]=v;renderMeter();toast('Limit updated')}}});
+const tStr=()=>st&&st.month?`M${st.month}`:'--';
+function log(who,txt){
+  const li=document.createElement('li');
+  li.innerHTML=`<time>${tStr()}</time><span><span class="who" style="color:var(--${col(who)})">${who==='founder'?'You':esc((N(who)||{n:who}).n)}</span> ${esc(txt)}</span>`;
+  const f=$('#feed'); f.prepend(li); while(f.children.length>90)f.lastChild.remove();
+}
+let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ---------- supervision sheet ---------- */
+let cur=null;
+function openSheet(k){
+  cur=k; const a=N(k), isS=!!SH[k]; $('#sh').style.setProperty('--c',`var(--${col(k)})`);
+  $('#shAv').textContent=a.s; $('#shAv').style.background=`var(--${col(k)})`; $('#shT').textContent=isS?a.n+' (stakeholder)':a.n+' agent'; $('#shR').textContent=a.role;
+  $('#nudge').hidden=isS; $('#unload').hidden=!isS; $('#ask').textContent=isS?'Ask for their view':'Ask for status';
+  const L=st.logs[k]||[]; $('#shLog').innerHTML=L.length?L.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>No work logged yet.</li>';
+  $('#sheet').classList.add('on'); $('#shX').focus();
+}
+const closeSheet=()=>$('#sheet').classList.remove('on');
+$('#shX').onclick=closeSheet;
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('#unload').onclick=()=>{unloadStk(cur);closeSheet()};
+$('#nudge').onclick=()=>{ if(!st.running)return toast('Launch the company first');
+  const j=jobOf(cur); if(j&&j.p<1){j.dur*=.7;toast(AG[cur].n+' is moving faster')} else {st.nudged[cur]=1;toast(AG[cur].n+' will speed up on its next task')}
+  send('founder',cur,'Nudge: speed this up'); closeSheet(); };
+$('#ask').onclick=async()=>{ if(!st.running)return toast('Launch the company first');
+  const k=cur, isS=!!SH[k], j=jobOf(k); closeSheet();
+  send('founder',k,isS?'What do you think?':'Status?');
+  const facts=isS?`Their latest note: ${(st.logs[k]||[])[0]||'none yet'}`:(j&&j.p<1?`Working on "${j.task}", ${Math.round(j.p*100)}% done.`:'Idle, waiting for the next hand-off.');
+  const task=isS?'The founder asks for your honest view of how the company is doing and one thing to change':'The founder asks for your status';
+  const fb=isS?`Watching ${SH[k].watch.map(w=>AG[w].n).join(' and ')} closely. ${facts}`:'Status: '+facts;
+  const out=await narrate(k,task,facts); log(k,out===facts?fb:out); return;
+  log(k,out); };
+
+/* ---------- curveballs ---------- */
+const CURVES=[
+  ['A competitor launched a free tier',()=>{st.penalty=.7;send('research','ceo','Competitor alert');return 'Next campaign reach −30%'}],
+  ['A customer reel went viral',()=>{st.bonusLeads+=RI(40,90);send('marketing','sales','Viral inbound');return 'Bonus leads incoming'}],
+  ['An angel wrote a ₹25 L cheque',()=>{st.cash+=2.5e6;st.hist.cash.push(st.cash);send('finance','ceo','Cash in');return 'Cash +₹25 L'}],
+  ['Production server outage',()=>{st.cash-=80000;const j=jobOf('dev');if(j&&j.p<1)j.dur*=1.4;send('dev','finance','Incident cost');return 'Developer slowed, ₹80K cost'}],
+  ['A big distributor wants a pilot',()=>{st.sales*=1.15;send('sales','ceo','Partnership lead');return 'Close rate +15%'}]
+];
+$('#curve').onclick=()=>{const [t,f]=pick(CURVES);const r=f();log('founder',`Curveball: ${t}. ${r}.`);toast('⚡ '+t);renderKpis()};
+
+/* ---------- controls ---------- */
+$('#go').onclick=start;
+$('#pause').onclick=()=>{st.paused=!st.paused;$('#pause').textContent=st.paused?'Resume':'Pause';setPhase(st.paused?'Paused by founder':'Resumed')};
+$('#reset').onclick=resetAll;
+$('#speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;$('#speed').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#auto').onchange=()=>{if(st.gate)renderDesk()};
+$('#ai').onchange=()=>{setMode();renderMeter()};
+['#cName','#cPitch'].forEach(s=>$(s).oninput=renderPresets);
+
+/* ---------- PWA: service worker ---------- */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+
+cfg=buildCfg(); st=fresh(); buildNet(); renderPresets(); renderStkChips(); renderAgents(); renderKpis(); renderDesk(); resetAll(); renderMeter(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
