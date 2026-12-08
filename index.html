@@ -4,336 +4,483 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI Startup in a Box</title>
-<meta name="claude:search" content="An interactive founder console where six AI department agents (CEO, Research, Marketing, Developer, Sales, Finance) run a startup month by month, with optional outside stakeholders (investor, advisor, pilot customer, compliance) who review and steer the agents. A live network visualiser shows messages flowing between agents and stakeholders while KPI tiles track cash, MRR, customers and runway. In Live AI mode Claude writes each agent's work for your real startup idea. A token usage meter estimates AI consumption per agent and month and enforces a budget, per-agent caps and a rate limit. A multi-agent company simulator in a dark command-centre style, installable as a PWA.">
-<meta name="theme-color" content="#0B0D12">
+<meta name="claude:search" content="A founder console app where six AI department agents (CEO, Research, Marketing, Developer, Sales, Finance) run a startup month by month while you approve their plans, budgets, campaigns and releases at stage gates. Outside stakeholders such as an investor, advisor, pilot customer and compliance officer review the agents' work. It has a live network view, an approvals inbox, a swimlane timeline of every task, exportable reports and a token usage meter with limits. Bring your own key for Anthropic, OpenAI, Gemini or OpenRouter. A multi-agent company simulator with a setup wizard and bottom tab navigation in a dark aurora style, installable as a PWA.">
+<meta name="theme-color" content="#090B14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Plan: dark command-centre; each agent owns one signal colour; stakeholders share one warm colour; mono for numbers. */
-:root{--bg:#0B0D12;--panel:#12151D;--panel2:#181C26;--line:#262B38;--ink:#EEF1F7;--mute:#8A93A6;--fo:#F4F6FB;--ceo:#F5B84B;--research:#5CC8FF;--marketing:#FF6FA8;--dev:#8C97FF;--sales:#4ADE80;--finance:#C9A0FF;--stk:#FF9F6B;--bad:#FF6B6B;--r:16px;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Bricolage Grotesque',system-ui,sans-serif}
-@media (prefers-color-scheme:light){:root{--bg:#F4F2EC;--panel:#FFFFFF;--panel2:#F7F5F0;--line:#E2DED4;--ink:#16181D;--mute:#646B7A;--fo:#16181D;--ceo:#B7790F;--research:#0A86C2;--marketing:#D12D72;--dev:#4A56D8;--sales:#14894A;--finance:#8746D6;--stk:#C2561A;--bad:#D33}}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.wrap{max-width:1240px;margin:0 auto;padding:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.lbl{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+/* Plan: app shell (top bar + bottom tabs on phone, left rail on desktop); dark aurora; each agent owns a signal colour; stakeholders warm orange; mono for numbers. */
+:root{--bg:#090B14;--bg2:#0E1120;--card:rgba(22,26,44,.72);--card2:#1A1F33;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#F2F4FA;--mute:#8C94AB;--dim:#5D6580;--fo:#F4F6FB;--ceo:#F5B84B;--research:#5CC8FF;--marketing:#FF6FA8;--dev:#8C97FF;--sales:#4ADE80;--finance:#C9A0FF;--stk:#FF9F6B;--bad:#FF6B6B;--ok:#4ADE80;--acc:#FFB65C;--r:18px;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Bricolage Grotesque',system-ui,sans-serif;--nav:66px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(140,151,255,.18),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(255,159,107,.12),transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lbl{font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:13px;background:var(--card2);border:1px solid var(--line2);font-weight:600;font-size:14px;min-height:44px;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.97)}.btn.pri{background:linear-gradient(135deg,#FFD08A,#FF9F6B);color:#1A1206;border-color:transparent}.btn.ghost{background:transparent}.btn.sm{min-height:36px;padding:7px 12px;font-size:13px;border-radius:11px}.btn:disabled{opacity:.4;pointer-events:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
 
 <style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 16px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:conic-gradient(from 200deg,var(--ceo),var(--marketing),var(--dev),var(--research),var(--sales),var(--finance),var(--ceo));flex:none}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font:800 15px var(--disp)}
-h1{font:800 clamp(20px,4.4vw,28px)/1.05 var(--disp);letter-spacing:-.02em}
-.sub{color:var(--mute);font-size:13px}
-.month{text-align:right;flex:none}
-.month b{display:block;font:700 22px/1 var(--disp)}
+.bar{position:sticky;top:0;z-index:15;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px;background:linear-gradient(var(--bg) 60%,rgba(9,11,20,0));}
+.lg{width:38px;height:38px;border-radius:11px;flex:none;background:linear-gradient(135deg,#23264F,#0B0D18);border:1px solid var(--line2);display:grid;place-items:center}
+.ttl{min-width:0;flex:1}
+.ttl b{display:block;font:800 18px/1.1 var(--disp);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{font:500 12px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);flex:none}
+.ib svg{width:18px;height:18px}
+.spd{font:600 13px var(--mono);width:auto;padding:0 12px}
+.pill{font:600 10px var(--mono);letter-spacing:.08em;padding:4px 8px;border-radius:7px;background:var(--card2);color:var(--mute)}
+.pill.run{color:var(--ok);background:rgba(74,222,128,.12)}.pill.wait{color:var(--acc);background:rgba(255,182,92,.14)}.pill.live{color:var(--research);background:rgba(92,200,255,.13)}
 </style>
-<header class="top">
-  <div class="brand">
-    <div class="logo"><i>◆</i></div>
-    <div><h1>AI Startup in a Box</h1><div class="sub">Founder console · six agents, one company</div></div>
-  </div>
-  <div class="month"><span class="lbl">Month</span><b id="monthNo">0</b></div>
+<header class="bar">
+  <div class="lg"><svg viewBox="0 0 512 512" width="26" height="26" aria-hidden="true"><path d="M256 290 L372 345 L256 400 L140 345 Z" fill="#FFB65C"/><path d="M140 345 L256 400 L256 478 L140 423 Z" fill="#E9ECF5"/><path d="M256 400 L372 345 L372 423 L256 478 Z" fill="#A9B0C9"/><circle cx="256" cy="190" r="48" fill="#FFE3A8"/><circle cx="110" cy="220" r="26" fill="#5CC8FF"/><circle cx="402" cy="228" r="28" fill="#FF6FA8"/><circle cx="180" cy="120" r="22" fill="#8C97FF"/><circle cx="340" cy="112" r="22" fill="#4ADE80"/></svg></div>
+  <div class="ttl"><b id="appTitle">AI Startup in a Box</b><span id="appSub">Set up your company to begin</span></div>
+  <span class="pill" id="engPill">SIMULATED</span>
+  <button class="ib" id="play" aria-label="Pause" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
 </header>
 
 <style>
-.ctrl{padding:14px;display:grid;gap:12px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chip{flex:none;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:500;text-align:left}
-.chip small{display:block;color:var(--mute);font-size:11px;font-weight:400}
-.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.chip.s[aria-pressed=true]{border-color:var(--stk);box-shadow:inset 0 0 0 1px var(--stk)}
-.row2{display:none;gap:8px;grid-template-columns:1fr 2fr auto}
-.row2.on{display:grid}
-.row2 input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:14px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{padding:10px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:42px}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:42px}
-.seg button{padding:0 12px;font:600 13px var(--mono);color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
-.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.tog input{accent-color:var(--ceo);width:18px;height:18px}
-.ai{border:1px solid color-mix(in srgb,var(--research) 50%,var(--line));border-radius:12px;padding:8px 12px;color:var(--ink)}
-.ai input{accent-color:var(--research)}
-.pitch{font-size:13px;color:var(--mute)}
-.pitch b{color:var(--ink)}
-.hr{border-top:1px solid var(--line)}
-@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.nav{position:fixed;z-index:16;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(12,14,26,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px Inter;color:var(--dim);position:relative}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--ink)}
+.nav button[aria-current=page]::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+.badge{position:absolute;top:7px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font:700 10px/18px Inter;padding:0 5px;text-align:center}
+main{padding:4px 16px calc(var(--nav) + env(safe-area-inset-bottom) + 24px);max-width:1180px;margin:0 auto}
+@media (min-width:980px){
+ .nav{top:0;right:auto;width:92px;height:auto;grid-template-columns:1fr;grid-auto-rows:78px;align-content:start;padding-top:86px;border-top:0;border-right:1px solid var(--line)}
+ .nav button[aria-current=page]::before{top:18px;bottom:18px;left:0;width:3px;height:auto;border-radius:0 3px 3px 0}
+ .bar{padding-left:108px}main{padding-left:108px;padding-bottom:40px;max-width:1290px}
+}
+.view{display:none;animation:fade .25s ease}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 14px}
+.vh h2{font:800 26px/1.1 var(--disp);letter-spacing:-.02em}
+.vh p{color:var(--mute);font-size:13.5px;margin-top:4px;max-width:620px}
 </style>
-<section class="card ctrl" aria-label="Founder controls">
-  <div class="lbl">1 · Pick a startup to run <span style="opacity:.7">· sample ideas or your own</span></div>
-  <div class="chips" id="presets"></div>
-  <div class="row2" id="custom">
-    <input id="cName" maxlength="24" placeholder="Startup name" aria-label="Startup name">
-    <input id="cPitch" maxlength="90" placeholder="One line: what does it do, for whom?" aria-label="Pitch">
+<nav class="nav" aria-label="Main">
+  <button data-go="setup"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Setup</button>
+  <button data-go="live"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Live</button>
+  <button data-go="approvals"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="3.5" y="3.5" width="17" height="17" rx="5"/></svg>Approvals<span class="badge" id="apBadge" hidden>0</span></button>
+  <button data-go="timeline"><svg viewBox="0 0 24 24"><path d="M4 6h9M8 12h10M6 18h7"/><path d="M4 3v18"/></svg>Timeline</button>
+  <button data-go="reports"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Reports</button>
+</nav>
+
+<main>
+<!-- ============ SETUP ============ -->
+<style>
+.steps{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.steps button{flex:1;min-width:92px;padding:10px 8px;border-radius:12px;text-align:left;font:600 12px Inter;color:var(--mute);background:var(--card);border:1px solid var(--line)}
+.steps button small{display:block;font:600 10px var(--mono);color:var(--dim);letter-spacing:.08em}
+.steps button[aria-current=step]{color:var(--ink);border-color:var(--acc)}
+.steps button.done small{color:var(--ok)}
+.pane{display:none;padding:18px;gap:14px}.pane.on{display:grid}
+.pane h3{font:700 20px/1.2 var(--disp)}
+.pane .hint{color:var(--mute);font-size:13.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.opt{padding:14px;border-radius:15px;border:1px solid var(--line2);background:var(--card2);text-align:left;display:grid;gap:4px;position:relative;transition:border-color .2s,background .2s}
+.opt b{font:700 15px/1.25 var(--disp)}.opt span{font-size:12.5px;color:var(--mute);line-height:1.4}
+.opt[aria-pressed=true]{border-color:var(--acc);background:linear-gradient(160deg,rgba(255,182,92,.12),var(--card2) 60%)}
+.opt[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#1A1206;font:700 12px/22px Inter;text-align:center}
+.opt.stk[aria-pressed=true]{border-color:var(--stk)}.opt.stk[aria-pressed=true]::after{background:var(--stk)}
+.opt:disabled{opacity:.45}
+.fld{display:grid;gap:6px}.fld label{font:600 12px Inter;color:var(--mute)}
+.fld input,.fld select,.fld textarea{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.25);font-size:15px}
+.fld textarea{min-height:70px;resize:vertical}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+details.adv{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+details.adv summary{cursor:pointer;font:600 13px Inter;color:var(--ink)}
+details.adv[open] summary{margin-bottom:12px}
+.sw{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line2)}
+.sw .t{flex:1;min-width:0}.sw b{font:700 14.5px var(--disp);display:block}.sw span{font-size:12.5px;color:var(--mute)}
+.sw .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:600 10.5px var(--mono);color:#0B0D12;flex:none}
+.tg{appearance:none;width:46px;height:28px;border-radius:14px;background:#2A3047;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg:checked{background:var(--acc)}.tg:checked::after{transform:translateX(18px)}.tg:disabled{opacity:.5}
+.wnav{display:flex;justify-content:space-between;gap:10px;padding-top:4px}
+.note{font-size:12.5px;color:var(--mute);padding:10px 12px;border-radius:12px;background:rgba(92,200,255,.07);border:1px solid rgba(92,200,255,.18)}
+.note.warn{background:rgba(255,182,92,.08);border-color:rgba(255,182,92,.25)}
+.run-note{padding:14px 16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+<section class="view" id="v-setup" aria-label="Setup">
+  <div class="vh"><div><h2>Set up your company</h2><p>Four quick steps. You can come back here any time; gates, stakeholders and AI settings can change while it runs.</p></div></div>
+  <div class="card run-note" id="runNote" hidden><span><b id="runName"></b> is running. Starting numbers and the idea are locked until you reset.</span><button class="btn sm" id="resetBtn">Reset company</button></div>
+  <div class="steps" id="steps">
+    <button data-step="0"><small>STEP 1</small>Your idea</button>
+    <button data-step="1"><small>STEP 2</small>Stakeholders</button>
+    <button data-step="2"><small>STEP 3</small>Approvals</button>
+    <button data-step="3"><small>STEP 4</small>AI engine</button>
   </div>
-  <div class="pitch" id="pitch"></div>
-  <div class="hr"></div>
-  <div class="lbl">2 · Load stakeholders <span style="opacity:.7">· they review agents' work and weigh in on your decisions</span></div>
-  <div class="chips" id="stkChips"></div>
-  <div class="row2" id="stkCustom">
-    <input id="sName" maxlength="14" placeholder="Who? e.g. Govt. partner" aria-label="Stakeholder name">
-    <input id="sCare" maxlength="80" placeholder="What do they care about?" aria-label="What they care about">
-    <button class="btn" id="sAdd">Load</button>
-  </div>
-  <div class="hr"></div>
-  <div class="bar">
-    <button class="btn pri" id="go">▶ Launch company</button>
-    <button class="btn" id="pause" disabled>Pause</button>
-    <div class="seg" role="group" aria-label="Speed" id="speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="4" aria-pressed="false">4×</button></div>
-    <button class="btn" id="curve" disabled>⚡ Curveball</button>
-    <button class="btn" id="reset">Reset</button>
-    <label class="tog"><input type="checkbox" id="auto"> Autopilot</label>
-    <label class="tog ai" id="aiWrap" hidden><input type="checkbox" id="ai" checked> Live AI agents (Claude)</label>
+  <div class="card">
+    <div class="pane" data-pane="0">
+      <h3>What startup are the agents running?</h3>
+      <p class="hint">Pick a sample idea, or enter your real one. With an AI engine on, the CEO agent works out customers, price, features and campaigns from your pitch.</p>
+      <div class="grid2" id="ideas"></div>
+      <div id="customIdea" class="fgrid" hidden style="grid-template-columns:1fr">
+        <div class="fld"><label for="cName">Startup name</label><input id="cName" maxlength="28" placeholder="e.g. RythuMitra"></div>
+        <div class="fld"><label for="cPitch">One-line pitch: what does it do, for whom?</label><textarea id="cPitch" maxlength="140" placeholder="e.g. Telugu voice assistant that tells small farmers when to irrigate and sell"></textarea></div>
+      </div>
+      <details class="adv"><summary>Starting numbers (optional, for a real company)</summary>
+        <div class="fgrid">
+          <div class="fld"><label for="nCash">Cash in bank (₹ lakh)</label><input id="nCash" type="number" min="1" value="50"></div>
+          <div class="fld"><label for="nPrice">Price per customer (₹/month)</label><input id="nPrice" type="number" min="0" placeholder="from idea"></div>
+          <div class="fld"><label for="nTeam">Team cost (₹/month)</label><input id="nTeam" type="number" min="0" value="260000"></div>
+          <div class="fld"><label for="nAd">Ad budget (₹/month)</label><input id="nAd" type="number" min="0" value="60000"></div>
+          <div class="fld"><label for="nCust">Paying customers today</label><input id="nCust" type="number" min="0" value="0"></div>
+          <div class="fld"><label for="nDev">Developers</label><input id="nDev" type="number" min="1" max="6" value="1"></div>
+        </div>
+      </details>
+    </div>
+    <div class="pane" data-pane="1">
+      <h3>Who outside the company is watching?</h3>
+      <p class="hint">Stakeholders aren't agents of the company. Each one reviews one department's work every month, pushes back, and votes on your month-end decision.</p>
+      <div class="grid2" id="stkOpts"></div>
+      <details class="adv" id="stkCustomBox"><summary>Add your own stakeholder</summary>
+        <div class="fgrid">
+          <div class="fld"><label for="sName">Who</label><input id="sName" maxlength="16" placeholder="e.g. Govt. partner"></div>
+          <div class="fld" style="grid-column:1/-1"><label for="sCare">What they care about</label><input id="sCare" maxlength="90" placeholder="e.g. reaching farmers in rural Telangana"></div>
+        </div>
+        <button class="btn sm" id="sAdd" style="margin-top:10px">Add stakeholder</button>
+      </details>
+    </div>
+    <div class="pane" data-pane="2">
+      <h3>Where do you want to sign off?</h3>
+      <p class="hint">At each gate the agent stops and sends its proposal to your Approvals tab. Nothing downstream starts until you approve or ask for changes.</p>
+      <div class="grid2" id="gateOpts" style="grid-template-columns:1fr"></div>
+      <div class="sw"><div class="t"><b>Autopilot</b><span>Auto-approve anything left waiting (the CEO picks at month-end).</span></div>
+        <select id="autoDelay" class="btn sm" aria-label="Autopilot wait"><option value="4">after 4s</option><option value="8" selected>after 8s</option><option value="15">after 15s</option></select>
+        <input type="checkbox" class="tg" id="auto" aria-label="Autopilot"></div>
+    </div>
+    <div class="pane" data-pane="3">
+      <h3>Who does the thinking?</h3>
+      <p class="hint">The numbers always come from the simulation. The AI engine writes each agent's plans, proposals and reports for your idea.</p>
+      <div class="grid2" id="engOpts"></div>
+      <div id="keyBox" style="display:grid;gap:12px" hidden>
+        <div class="fld"><label>Provider</label><div class="chips" id="provChips" style="flex-wrap:wrap"></div></div>
+        <div class="note" id="provNote"></div>
+        <div class="fld"><label for="apiKey" id="apiKeyL">API key</label><input id="apiKey" type="password" autocomplete="off" spellcheck="false"></div>
+        <div class="fld"><label for="model">Model</label><input id="model" list="modelList" autocomplete="off" spellcheck="false"><datalist id="modelList"></datalist></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="loadModels">Load my models</button><button class="btn sm pri" id="testKey">Test key</button></div>
+        <div class="note" id="testOut" hidden></div>
+        <div class="sw"><div class="t"><b>Remember keys on this device</b><span>Stored in this browser only. Leave off on shared devices.</span></div><input type="checkbox" class="tg" id="remember"></div>
+        <div class="note warn">Keys go straight from this browser to the provider you pick, nowhere else. Fine for personal use; for a public app, keep keys in a server function.</div>
+      </div>
+      <div class="fgrid">
+        <div class="fld"><label for="lBudget">Token budget for the year</label><select id="lBudget"><option value="10000">10K</option><option value="25000">25K</option><option value="50000" selected>50K</option><option value="100000">100K</option><option value="250000">250K</option><option value="1000000">1M</option></select></div>
+      </div>
+      <p class="hint">More limits (per-agent cap, rate limit, output size, prices) are under Reports → Usage.</p>
+    </div>
+    <div class="wnav" style="padding:0 18px 18px"><button class="btn ghost" id="back">Back</button><button class="btn pri" id="next">Next</button></div>
   </div>
 </section>
 
+<!-- ============ LIVE ============ -->
 <style>
-.main{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
-@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-.col{display:grid;gap:16px;align-content:start;min-width:0}
-.viz{padding:12px 12px 6px;position:relative;overflow:hidden}
-.viz::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;opacity:.55;pointer-events:none}
-.vizhead{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;padding:2px 4px 0}
-.phase{font:500 12px var(--mono);color:var(--mute);text-align:right}
-.mode{font:600 10px var(--mono);letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--panel2);color:var(--mute);margin-left:8px}
-.mode.live{color:var(--research);background:color-mix(in srgb,var(--research) 16%,transparent)}
+.empty{padding:28px 22px;display:grid;gap:14px;justify-items:start}
+.empty h3{font:800 24px/1.15 var(--disp)}
+.how{list-style:none;padding:0;display:grid;gap:10px;counter-reset:h}
+.how li{display:flex;gap:12px;align-items:flex-start;color:var(--mute);font-size:14px}
+.how li::before{counter-increment:h;content:counter(h);flex:none;width:26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);display:grid;place-items:center;font:700 12px var(--mono);color:var(--ink)}
+.lv{display:grid;gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media (max-width:980px){.lv{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:14px;align-content:start;min-width:0}
+.stat{padding:14px 16px;display:grid;gap:10px}
+.prog-m{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.prog-m i{height:6px;border-radius:3px;background:var(--card2)}
+.prog-m i.d{background:var(--acc)}.prog-m i.c{background:linear-gradient(90deg,var(--acc),var(--card2));animation:pulse 1.5s infinite alternate}
+@keyframes pulse{to{opacity:.55}}
+.steprow{display:flex;gap:6px;flex-wrap:wrap}
+.steprow span{font:600 10.5px var(--mono);padding:5px 8px;border-radius:8px;background:var(--card2);color:var(--dim)}
+.steprow span.d{color:var(--mute)}.steprow span.c{color:#1A1206;background:var(--acc)}
+.stat .now{font-size:14px}
+.apb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,182,92,.2),rgba(255,111,168,.12));border:1px solid rgba(255,182,92,.4);width:100%;text-align:left}
+.apb b{font:700 15px var(--disp);display:block}.apb span{font-size:12.5px;color:var(--mute)}
+.apb .go{margin-left:auto;font:700 13px Inter;color:var(--acc)}
+.viz{padding:10px 10px 4px;position:relative;overflow:hidden}
+.viz::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.vizh{display:flex;justify-content:space-between;padding:4px 6px 0;position:relative}
 #net{width:100%;height:auto;display:block;position:relative}
-.edge{stroke:var(--line);stroke-width:1.5;transition:stroke .3s,stroke-width .3s}
-.edge.sup{stroke-dasharray:3 5}
-.edge.stk{stroke-dasharray:1 5;stroke-linecap:round;stroke:color-mix(in srgb,var(--stk) 40%,var(--line))}
-.edge.hot{stroke-width:2.5}
-.node{cursor:pointer}
-.node .disc{fill:var(--panel2);stroke-width:2}
-.node text{font-family:var(--mono);text-anchor:middle}
-.node .ini{font-size:13px;font-weight:600}
-.node.sm .ini{font-size:10px}
-.node .nm{font-size:11px;fill:var(--mute)}
+.edge{stroke:rgba(255,255,255,.09);stroke-width:1.5;transition:stroke .3s,stroke-width .3s}
+.edge.sup{stroke-dasharray:3 5}.edge.stk{stroke-dasharray:1 5;stroke-linecap:round;stroke:rgba(255,159,107,.3)}.edge.hot{stroke-width:2.6}
+.node{cursor:pointer}.node .disc{fill:#151A2C;stroke-width:2}
+.node text{font-family:var(--mono);text-anchor:middle}.node .ini{font-size:13px;font-weight:600}.node.sm .ini{font-size:10px}.node .nm{font-size:11px;fill:var(--mute)}
 .ring{fill:none;stroke-width:2;stroke-dasharray:6 8;opacity:0;transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
-.node.work .ring{opacity:.9}
-.node.think .ring{opacity:.9;animation-duration:.9s}
+.node.work .ring,.node.think .ring{opacity:.9}.node.think .ring{animation-duration:.9s}
+.node.wait .disc{stroke-dasharray:4 4}
 .prog{fill:none;stroke-width:3.5;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
-.node.work .disc,.node.think .disc{filter:drop-shadow(0 0 10px currentColor)}
+.node.work .disc,.node.think .disc{filter:drop-shadow(0 0 12px currentColor)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.legend{display:flex;gap:14px;flex-wrap:wrap;position:relative;padding:4px 6px 8px;font-size:11px;color:var(--mute)}
-.legend span::before{content:"";display:inline-block;width:16px;border-top:1.5px solid var(--mute);margin-right:6px;vertical-align:middle}
-.legend .d::before{border-top-style:dashed}
-.legend .o::before{border-top:2px dotted var(--stk)}
-</style>
-<div class="main">
-<div class="col">
-<section class="card viz" aria-label="Live agent network">
-  <div class="vizhead"><span class="lbl">Live org network<span class="mode" id="mode">SIMULATED</span></span><span class="phase" id="phase">Waiting for founder</span></div>
-  <svg id="net" viewBox="0 0 600 448" role="img" aria-label="Network of six agents around the founder, with stakeholders at the edges and messages moving between them">
-    <g id="edges"></g><g id="stkEdges"></g><g id="parts"></g><g id="nodes"></g><g id="stkNodes"></g>
-  </svg>
-  <div class="legend"><span>agent hand-off</span><span class="d">founder supervision</span><span class="o">stakeholder review</span></div>
-</section>
-
-<style>
-.agents{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.ag{padding:12px 14px;text-align:left;display:grid;gap:7px;border-left:3px solid var(--c);transition:transform .15s}
+.leg{display:flex;gap:14px;flex-wrap:wrap;padding:2px 8px 8px;font-size:11px;color:var(--mute);position:relative}
+.leg span::before{content:"";display:inline-block;width:16px;border-top:1.5px solid var(--mute);margin-right:6px;vertical-align:middle}
+.leg .d::before{border-top-style:dashed}.leg .o::before{border-top:2px dotted var(--stk)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{padding:12px 13px;display:grid;gap:3px;min-width:0}
+.k .v{font:600 19px/1.15 var(--mono);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k .v.bad{color:var(--bad)}
+.k .d{font-size:11px;color:var(--mute);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k svg{width:100%;height:22px;display:block}
+.agents{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.ag{padding:12px 13px;text-align:left;display:grid;gap:7px;border-left:3px solid var(--c);min-width:0}
 .ag.sk{border-left-style:dotted}
-.ag:active{transform:scale(.985)}
-.ag-h{display:flex;align-items:center;gap:10px}
-.av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:600 11px var(--mono);color:var(--bg);background:var(--c);flex:none}
-.ag-h b{font:700 15px/1.1 var(--disp)}
-.ag-h small{display:block;color:var(--mute);font-size:12px}
-.st{margin-left:auto;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--panel2);color:var(--mute);flex:none}
-.st.work{color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
-.st.think{color:var(--research);background:color-mix(in srgb,var(--research) 16%,transparent)}
-.st.done{color:var(--ink)}
-.task{font-size:13px;min-height:19px}
-.pb{height:4px;border-radius:4px;background:var(--panel2);overflow:hidden}
-.pb i{display:block;height:100%;width:0;background:var(--c);transition:width .15s linear}
-.out{font-size:12px;color:var(--mute);font-family:var(--mono);line-height:1.45;min-height:34px}
+.agh{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:600 10.5px var(--mono);color:#0B0D12;background:var(--c);flex:none}
+.agh b{font:700 14.5px/1.15 var(--disp);display:block}.agh small{display:block;color:var(--mute);font-size:11.5px}
+.st{margin-left:auto;font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--card2);color:var(--dim);flex:none}
+.st.work{color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}.st.think{color:var(--research);background:rgba(92,200,255,.14)}.st.wait{color:var(--acc);background:rgba(255,182,92,.15)}.st.done{color:var(--mute)}
+.task{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{height:4px;border-radius:4px;background:var(--card2);overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--c)}
+.out{font-size:12px;color:var(--mute);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0}
+.mini{padding:12px 14px;display:grid;gap:8px;text-align:left;width:100%}
+.mbar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.mbar i{display:block;height:100%;background:var(--research);width:0}
+.acts{list-style:none;padding:0;display:grid}
+.acts li{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.acts li:first-child{border-top:0}
+.acts time{font:500 11px var(--mono);color:var(--dim);padding-top:2px}
+.who{font:600 12px var(--mono)}
 </style>
-<section aria-label="Department agents">
-  <div class="lbl" style="margin:0 2px 10px">Departments · tap an agent to supervise</div>
-  <div class="agents" id="agents"></div>
+<section class="view" id="v-live" aria-label="Live">
+  <div class="card empty" id="liveEmpty">
+    <span class="lbl">How it works</span>
+    <h3>Your company, run by six AI agents.</h3>
+    <ol class="how">
+      <li>Set up an idea, choose stakeholders, and pick where you want to approve work.</li>
+      <li>Each month the CEO plans, and the other agents work in parallel and hand work to each other.</li>
+      <li>At your gates the agents stop and wait for you. At month-end you decide where to push next.</li>
+    </ol>
+    <button class="btn pri" data-go="setup">Set up your company</button>
+  </div>
+  <div class="lv" id="liveBody" hidden>
+    <div class="col">
+      <button class="apb" id="apBanner" data-go="approvals" hidden><div><b id="apBT">1 approval waiting</b><span id="apBS">Agents are paused at your gate</span></div><span class="go">Review →</span></button>
+      <section class="card viz" aria-label="Live agent network">
+        <div class="vizh"><span class="lbl">Live org network</span><span class="lbl" id="clockLbl" style="color:var(--dim)"></span></div>
+        <svg id="net" viewBox="0 0 600 448" role="img" aria-label="Network of six agents around you, with stakeholders at the corners and messages moving between them"><g id="edges"></g><g id="stkEdges"></g><g id="parts"></g><g id="nodes"></g><g id="stkNodes"></g></svg>
+        <div class="leg"><span>agent hand-off</span><span class="d">you supervise</span><span class="o">stakeholder review</span></div>
+      </section>
+      <div class="sec"><span class="lbl">Departments · tap to supervise</span></div>
+      <div class="agents" id="agents"></div>
+      <div class="sec" id="stkSecH" hidden><span class="lbl">Stakeholders · tap for their view</span></div>
+      <div class="agents" id="stks"></div>
+    </div>
+    <div class="col">
+      <section class="card stat" aria-label="Progress">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" id="mLbl">Month 1 of 12</span><span style="display:flex;gap:6px"><button class="btn sm" id="spd" aria-label="Speed">Speed 1×</button><button class="btn sm" id="curve">⚡ Curveball</button></span></div>
+        <div class="prog-m" id="progM"></div>
+        <div class="steprow" id="stepRow"></div>
+        <div class="now" id="nowTxt"></div>
+      </section>
+      <div class="kpis" id="kpis"></div>
+      <button class="card mini" data-go="reports" data-sub="usage"><div style="display:flex;justify-content:space-between"><span class="lbl">AI tokens</span><span class="lbl" id="miniZone">NORMAL</span></div><div class="mbar"><i id="miniBar"></i></div><span style="font:500 12px var(--mono);color:var(--mute)" id="miniTxt">0 / 50,000</span></button>
+      <section class="card" style="padding:12px 14px" aria-label="Latest activity">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Latest activity</span><button class="btn sm ghost" data-go="timeline">Full timeline →</button></div>
+        <ul class="acts" id="acts"></ul>
+      </section>
+    </div>
+  </div>
 </section>
-<section aria-label="Stakeholders" id="stkSec" hidden>
-  <div class="lbl" style="margin:0 2px 10px">Stakeholders · tap to ask for their view</div>
-  <div class="agents" id="stks"></div>
-</section>
-</div>
 
-<div class="col">
+<!-- ============ APPROVALS ============ -->
 <style>
-.desk{padding:14px;display:grid;gap:10px;border-color:color-mix(in srgb,var(--ceo) 45%,var(--line))}
-.desk h2{font:700 18px/1.15 var(--disp)}
-.desk p{font-size:13px;color:var(--mute)}
-.opts{display:grid;gap:8px}
-.opt{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-align:left;display:grid;gap:3px}
-.opt b{font-size:14px}
-.opt span{font-size:12px;color:var(--mute)}
-.opt .vt{color:var(--stk);font-family:var(--mono);font-size:11px}
-.opt.rec{border-color:var(--ceo)}
-.opt.rec b::after{content:"  CEO recommends";font:600 10px var(--mono);color:var(--ceo);letter-spacing:.06em}
-.why{font-size:13px;border-left:2px solid var(--ceo);padding-left:10px}
-.views{list-style:none;padding:0;display:grid;gap:6px;font-size:12px}
-.views b{color:var(--stk);font-family:var(--mono);font-weight:600}
-.cd{font:500 12px var(--mono);color:var(--ceo)}
+.aps{display:grid;gap:12px}
+.ap{padding:16px;display:grid;gap:10px;border-left:3px solid var(--c)}
+.ap .h{display:flex;gap:10px;align-items:center}
+.ap .h b{font:700 16px/1.2 var(--disp);display:block}.ap .h small{color:var(--mute);font-size:12px}
+.ap .prop{font-size:14px;line-height:1.55;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.ap .acts2{display:flex;flex-wrap:wrap;gap:8px}
+.ap .fb{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.25);font-size:14px}
+.ap .cd{font:500 12px var(--mono);color:var(--acc)}
+.dopt{padding:12px 13px;border-radius:13px;border:1px solid var(--line2);background:var(--card2);text-align:left;display:grid;gap:3px;width:100%}
+.dopt b{font-size:14.5px}.dopt span{font-size:12.5px;color:var(--mute)}.dopt .vt{color:var(--stk);font:500 11px var(--mono)}
+.dopt.rec{border-color:var(--ceo)}.dopt.rec b::after{content:"  CEO recommends";font:600 10px var(--mono);color:var(--ceo)}
+.why{font-size:13.5px;border-left:2px solid var(--ceo);padding-left:10px;color:var(--ink)}
+.views{list-style:none;padding:0;display:grid;gap:4px;font-size:12.5px;color:var(--mute)}.views b{color:var(--stk);font:600 12px var(--mono)}
+.hist{list-style:none;padding:0;display:grid}
+.hist li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;align-items:start}
+.hist li:first-child{border-top:0}
+.tag{font:600 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.tag.approved,.tag.decided{color:var(--ok);background:rgba(74,222,128,.12)}.tag.revised{color:var(--acc);background:rgba(255,182,92,.14)}.tag.held{color:var(--bad);background:rgba(255,107,107,.13)}.tag.auto{color:var(--research);background:rgba(92,200,255,.13)}
+.emp{padding:22px;text-align:center;color:var(--mute);font-size:14px}
 </style>
-<section class="card desk" aria-live="polite" id="desk"></section>
+<section class="view" id="v-approvals" aria-label="Approvals">
+  <div class="vh"><div><h2>Approvals</h2><p>Agents stop at your gates. <b>Approve</b> lets the work continue. <b>Ask for changes</b> sends it back with your note; the agent redoes it, faster, and comes back to you.</p></div></div>
+  <div class="aps" id="apList"></div>
+  <div class="sec" style="margin-top:18px"><span class="lbl">History</span></div>
+  <section class="card" style="padding:6px 14px;margin-top:8px"><ul class="hist" id="apHist"><li style="display:block;color:var(--mute)">Nothing approved yet.</li></ul></section>
+</section>
 
+<!-- ============ TIMELINE ============ -->
 <style>
-.meter{padding:14px;display:grid;gap:12px;border-color:color-mix(in srgb,var(--research) 40%,var(--line))}
-.mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);font:600 12.5px Inter;color:var(--mute)}
+.chip[aria-pressed=true]{color:#1A1206;background:var(--acc);border-color:var(--acc)}
+.swim{padding:14px}
+#swim{display:block;width:100%;height:auto}
+.ev{list-style:none;padding:0;display:grid}
+.ev li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.ev li:first-child{border-top:0}
+.ev time{font:500 11px/1.35 var(--mono);color:var(--dim)}
+.ev .ty{font:600 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-left:6px}
+.mh{font:700 15px var(--disp);padding:14px 0 6px;border-top:1px solid var(--line2)}
+.mh:first-child{border-top:0;padding-top:2px}
+</style>
+<section class="view" id="v-timeline" aria-label="Timeline">
+  <div class="vh"><div><h2>Timeline</h2><p>Every task, hand-off, approval and decision, stamped with company time. Bars show when each agent worked; striped parts are time spent waiting for your approval.</p></div></div>
+  <div class="chips" id="tlMonths"></div>
+  <section class="card swim" style="margin-top:10px" aria-label="Swimlane"><svg id="swim" viewBox="0 0 700 200"></svg></section>
+  <div class="sec" style="margin-top:16px"><span class="lbl">Event log</span></div>
+  <div class="chips" id="tlWho" style="margin-top:8px"></div>
+  <section class="card" style="padding:8px 14px;margin-top:10px"><ul class="ev" id="evList"></ul></section>
+</section>
+
+<!-- ============ REPORTS ============ -->
+<style>
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:13px;overflow:hidden;background:var(--card2)}
+.seg button{padding:9px 16px;font:600 13px Inter;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.exp{padding:16px;display:grid;gap:12px}
+.exb{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.exb .btn{justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px}
+.exb .btn small{font:500 11px var(--mono);color:var(--mute)}
+.rep{padding:0;overflow:hidden;border-left:3px solid var(--c)}
+.rep summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:10px}
+.rep summary::-webkit-details-marker{display:none}
+.rep summary b{font:700 15px var(--disp)}.rep summary small{color:var(--mute);font-size:12px;display:block}
+.rep .cnt{margin-left:auto;font:600 11px var(--mono);color:var(--mute)}
+.rep .body{padding:0 14px 14px;display:grid;gap:10px}
+.rep ol{list-style:none;padding:0;display:grid;gap:8px}
+.rep li{font-size:13px;line-height:1.5;padding:9px 11px;border-radius:11px;background:rgba(0,0,0,.2)}
+.rep li em{font:600 10.5px var(--mono);font-style:normal;color:var(--dim);display:block;margin-bottom:2px;letter-spacing:.05em}
+/* usage */
+.meter{padding:16px;display:grid;gap:14px}
 .zone{font:600 10px var(--mono);letter-spacing:.08em;padding:4px 8px;border-radius:6px}
-.z-normal{color:var(--sales);background:color-mix(in srgb,var(--sales) 15%,transparent)}
-.z-economy{color:var(--ceo);background:color-mix(in srgb,var(--ceo) 15%,transparent)}
-.z-critical,.z-stopped{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
-.big{font:600 24px/1 var(--mono);letter-spacing:-.02em}
-.big small{font-size:13px;color:var(--mute);font-weight:500}
-.gauge{position:relative;height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
-.gauge i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--research);transition:width .3s,background .3s}
-.gauge b{position:absolute;top:0;bottom:0;width:2px;background:var(--bg);opacity:.9}
-.gl{display:flex;justify-content:space-between;font:500 10px var(--mono);color:var(--mute);margin-top:4px}
+.z-normal{color:var(--ok);background:rgba(74,222,128,.12)}.z-economy{color:var(--ceo);background:rgba(245,184,75,.14)}.z-critical,.z-stopped{color:var(--bad);background:rgba(255,107,107,.14)}
+.big{font:600 26px/1 var(--mono);letter-spacing:-.02em}.big small{font-size:13px;color:var(--mute);font-weight:500}
+.gauge{position:relative;height:12px;border-radius:6px;background:var(--card2);overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--research);transition:width .3s}
+.gauge b{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.gl{display:flex;justify-content:space-between;font:500 10px var(--mono);color:var(--dim);margin-top:5px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stats div{background:var(--panel2);border-radius:10px;padding:8px 9px;min-width:0}
-.stats b{display:block;font:600 14px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stats span{font-size:10px;color:var(--mute);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
-.bars{display:grid;gap:5px}
-.br{display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;font:500 11px var(--mono)}
-.br .t{height:8px;border-radius:4px;background:var(--panel2);position:relative;overflow:hidden}
-.br .t i{position:absolute;inset:0 auto 0 0;border-radius:4px}
-.br .t u{position:absolute;top:0;bottom:0;width:1.5px;background:var(--bad);opacity:.7}
+.stats div{background:var(--card2);border-radius:11px;padding:9px 10px;min-width:0}
+.stats b{display:block;font:600 15px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span{font:500 10px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:82px 1fr 60px;gap:8px;align-items:center;font:500 11px var(--mono)}
+.br .t{height:8px;border-radius:4px;background:var(--card2);position:relative;overflow:hidden}
+.br .t i{position:absolute;inset:0 auto 0 0;border-radius:4px}.br .t u{position:absolute;top:0;bottom:0;width:1.5px;background:var(--bad)}
 .br em{font-style:normal;color:var(--mute);text-align:right}
-#monthBars{width:100%;height:54px;display:block}
-.calls{list-style:none;padding:0;display:grid;gap:0;font:11px/1.35 var(--mono)}
-.calls li{display:grid;grid-template-columns:28px 70px 1fr auto;gap:6px;padding:5px 0;border-top:1px solid var(--line);align-items:center}
+#monthBars{width:100%;height:58px;display:block}
+.calls{list-style:none;padding:0;font:11px/1.35 var(--mono)}
+.calls li{display:grid;grid-template-columns:28px 72px 1fr auto;gap:6px;padding:6px 0;border-top:1px solid var(--line);align-items:center}
 .calls li:first-child{border-top:0}
-.calls .s{padding:2px 6px;border-radius:5px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
-.s.live{color:var(--research);background:color-mix(in srgb,var(--research) 15%,transparent)}
-.s.projected{color:var(--mute);background:var(--panel2)}
-.s.economy{color:var(--ceo);background:color-mix(in srgb,var(--ceo) 15%,transparent)}
-.s.blocked,.s.error{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
-.meter details{border-top:1px solid var(--line);padding-top:10px}
-.meter summary{cursor:pointer;font:600 12px var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
-.lim{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13px}
-.lim select,.lim input{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:500 12px var(--mono);width:112px}
-.algo{margin-top:10px;font-size:12.5px;color:var(--mute);display:grid;gap:8px}
-.algo ol{padding-left:18px;display:grid;gap:5px}
-.algo code{font-family:var(--mono);color:var(--ink);font-size:11.5px}
+.s{padding:2px 6px;border-radius:5px;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase}
+.s.live,.s.exact{color:var(--research);background:rgba(92,200,255,.13)}.s.projected{color:var(--mute);background:var(--card2)}.s.economy{color:var(--ceo);background:rgba(245,184,75,.14)}.s.blocked,.s.error{color:var(--bad);background:rgba(255,107,107,.13)}
+.lim{display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:center;font-size:13.5px}
+.lim select,.lim input{background:var(--card2);border:1px solid var(--line2);border-radius:9px;padding:7px 9px;font:500 12.5px var(--mono);width:118px}
+.algo{font-size:13px;color:var(--mute);display:grid;gap:8px}
+.algo ol{padding-left:18px;display:grid;gap:6px}.algo code{font-family:var(--mono);color:var(--ink);font-size:12px}
 </style>
-<section class="card meter" aria-label="AI token usage and limits">
-  <div class="mh"><span class="lbl">AI token usage &amp; limits</span><span class="zone z-normal" id="zone">NORMAL</span></div>
-  <div>
-    <div class="big" id="mUsed">0 <small>/ 50,000 tokens</small></div>
-    <div class="gauge" style="margin-top:8px"><i id="mBar"></i><b style="left:70%"></b><b style="left:90%"></b></div>
-    <div class="gl"><span>0</span><span style="margin-left:auto;margin-right:12%">economy 70%</span><span style="margin-right:3%">critical 90%</span><span>stop</span></div>
+<section class="view" id="v-reports" aria-label="Reports">
+  <div class="vh"><div><h2>Reports</h2><p>Everything each agent produced, ready to export, plus AI token usage.</p></div><div class="seg" role="group" aria-label="Report section"><button data-sub="outputs" aria-pressed="true">Outputs</button><button data-sub="usage" aria-pressed="false">Usage</button></div></div>
+  <div id="sub-outputs" style="display:grid;gap:12px">
+    <section class="card exp"><span class="lbl">Export</span>
+      <div class="exb">
+        <button class="btn" data-ex="md"><span>Full report</span><small>.md · every month &amp; agent</small></button>
+        <button class="btn" data-ex="csv"><span>Timeline</span><small>.csv · every event</small></button>
+        <button class="btn" data-ex="json"><span>All data</span><small>.json · state &amp; usage</small></button>
+        <button class="btn" data-ex="copy"><span>Copy report</span><small>to paste anywhere</small></button>
+      </div>
+    </section>
+    <div id="repList" style="display:grid;gap:10px"></div>
   </div>
-  <div class="stats">
-    <div><span>Calls</span><b id="mCalls">0</b></div>
-    <div><span>Input tok</span><b id="mIn">0</b></div>
-    <div><span>Output tok</span><b id="mOut">0</b></div>
-    <div><span>Est. cost</span><b id="mCost">₹0</b></div>
-    <div><span>Blocked</span><b id="mBlocked">0</b></div>
-    <div><span>Tok saved</span><b id="mSaved">0</b></div>
+  <div id="sub-usage" hidden>
+    <section class="card meter" aria-label="AI token usage and limits">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">AI token usage</span><span class="zone z-normal" id="zone">NORMAL</span></div>
+      <div><div class="big" id="mUsed">0 <small>/ 50,000 tokens</small></div>
+        <div class="gauge" style="margin-top:9px"><i id="mBar"></i><b style="left:70%"></b><b style="left:90%"></b></div>
+        <div class="gl"><span>0</span><span style="margin-left:auto;margin-right:12%">economy 70%</span><span style="margin-right:3%">critical 90%</span><span>stop</span></div></div>
+      <div class="stats"><div><span>Calls</span><b id="mCalls">0</b></div><div><span>Input</span><b id="mIn">0</b></div><div><span>Output</span><b id="mOut">0</b></div><div><span>Est. cost</span><b id="mCost">₹0</b></div><div><span>Blocked</span><b id="mBlocked">0</b></div><div><span>Saved</span><b id="mSaved">0</b></div></div>
+      <div class="note" id="mNote"></div>
+      <div><div class="lbl" style="margin-bottom:8px">By agent · red tick = cap</div><div class="bars" id="mAgents"></div></div>
+      <div><div class="lbl" style="margin-bottom:6px">By month</div><svg id="monthBars" viewBox="0 0 240 58" preserveAspectRatio="none" aria-label="Tokens per month"></svg></div>
+      <div><div class="lbl" style="margin-bottom:6px">Recent AI calls</div><ul class="calls" id="mCallsList"></ul></div>
+    </section>
+    <section class="card meter" style="margin-top:12px"><span class="lbl">Usage limits</span>
+      <div class="lim">
+        <label for="lBudget2">Token budget for the year</label><select id="lBudget2"><option value="10000">10K</option><option value="25000">25K</option><option value="50000" selected>50K</option><option value="100000">100K</option><option value="250000">250K</option><option value="1000000">1M</option></select>
+        <label for="lShare">Most one agent may use</label><select id="lShare"><option value="0.2">20%</option><option value="0.3" selected>30%</option><option value="0.5">50%</option><option value="1">No cap</option></select>
+        <label for="lRpm">Calls per minute</label><select id="lRpm"><option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="60">60</option></select>
+        <label for="lOut">Max output per call (tokens)</label><select id="lOut"><option value="60">60</option><option value="120" selected>120</option><option value="200">200</option></select>
+        <label for="lIn">₹ per 1M input tokens <span style="color:var(--dim)">(assumed)</span></label><input id="lIn" type="number" min="0" value="85">
+        <label for="lOutR">₹ per 1M output tokens <span style="color:var(--dim)">(assumed)</span></label><input id="lOutR" type="number" min="0" value="425">
+      </div>
+    </section>
+    <section class="card meter" style="margin-top:12px"><span class="lbl">How tokens are counted &amp; limited</span>
+      <div class="algo">
+        <p>With your own key (any provider) the counts are <b>exact</b>, read from the provider's reply. With the built-in Claude engine or in simulation they are <b>estimates</b> from the text sent and received.</p>
+        <ol>
+          <li><b>Estimate:</b> <code>⌈latin_chars ÷ 4⌉ + ⌈indic_chars ÷ 1.5⌉ + 8</code>. Telugu or Hindi text costs about 2–3× more per character.</li>
+          <li><b>Reserve:</b> <code>need = input_estimate + max_output</code>.</li>
+          <li><b>Checks in order:</b> budget left ≥ need → zone allows this caller → agent total + need ≤ its cap → calls in last 60 s &lt; rate limit. A failed check means no call: the agent uses simulated text and the reserve counts as saved.</li>
+          <li><b>Zones:</b> &lt;70% normal · 70–90% economy (3 team notes, 25-word replies, half output) · 90–100% critical (CEO decision only) · 100% stop.</li>
+          <li><b>Record:</b> totals, per agent, per month, and <code>₹ = in × rate_in/1M + out × rate_out/1M</code>.</li>
+        </ol>
+      </div>
+    </section>
   </div>
-  <div class="pitch" id="mNote">Counting starts when you launch. In SIMULATED mode the meter shows projected usage: what the same run would consume with Live AI.</div>
-  <div><div class="lbl" style="margin-bottom:8px">By agent · red tick = per-agent cap</div><div class="bars" id="mAgents"></div></div>
-  <div><div class="lbl" style="margin-bottom:6px">By month</div><svg id="monthBars" viewBox="0 0 240 54" preserveAspectRatio="none" aria-label="Tokens used per month"></svg></div>
-  <div><div class="lbl" style="margin-bottom:6px">Recent AI calls</div><ul class="calls" id="mCallsList"><li><span></span><span></span><span style="color:var(--mute)">No calls yet</span><span></span></li></ul></div>
-  <details>
-    <summary>Usage restrictions</summary>
-    <div class="lim">
-      <label for="lBudget">Token budget per company run</label><select id="lBudget"><option value="10000">10K</option><option value="25000">25K</option><option value="50000" selected>50K</option><option value="100000">100K</option><option value="250000">250K</option><option value="1000000">1M</option></select>
-      <label for="lShare">Max share for one agent</label><select id="lShare"><option value="0.2">20%</option><option value="0.3" selected>30%</option><option value="0.5">50%</option><option value="1">No cap</option></select>
-      <label for="lRpm">Rate limit (calls / minute)</label><select id="lRpm"><option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="60">60</option></select>
-      <label for="lOut">Max output per call (tokens)</label><select id="lOut"><option value="60">60</option><option value="120" selected>120</option><option value="200">200</option></select>
-      <label for="lIn">₹ per 1M input tokens <span class="sub">(assumed, edit to your plan)</span></label><input id="lIn" type="number" min="0" step="1" value="85">
-      <label for="lOutR">₹ per 1M output tokens <span class="sub">(assumed)</span></label><input id="lOutR" type="number" min="0" step="1" value="425">
-    </div>
-  </details>
-  <details>
-    <summary>How tokens are counted &amp; limited</summary>
-    <div class="algo">
-      <p>Claude's in-page call returns text, not a token count, so every number here is an <b>estimate</b> worked out from the text sent and received.</p>
-      <ol>
-        <li><b>Estimate:</b> <code>tokens = ⌈latin_chars ÷ 4⌉ + ⌈indic_chars ÷ 1.5⌉ + 8</code>. Indian-script text (Telugu, Hindi…) costs roughly 2–3× more tokens per character than English.</li>
-        <li><b>Reserve before calling:</b> <code>need = input_estimate + max_output</code>.</li>
-        <li><b>Gate checks, in order:</b> budget left ≥ need → zone allows this caller (critical zone: CEO only) → the agent's total + need ≤ its share cap → calls in the last 60 s &lt; rate limit. Any failure → <i>blocked</i>: no AI call; the agent uses its simulated text and the reserved tokens count as saved.</li>
-        <li><b>Zones by budget used:</b> &lt;70% normal · 70–90% <i>economy</i> (context cut to 3 team notes, replies capped at 25 words, output reserve halved) · 90–100% <i>critical</i> (only the CEO's month-end decision uses AI) · 100% <i>stop</i> (everything simulated).</li>
-        <li><b>Record after calling:</b> input estimate + estimate of the reply text, added to the totals, the agent, the month and the cost: <code>₹ = in × rate_in/1M + out × rate_out/1M</code>.</li>
-      </ol>
-      <p>The meter is a separate <code>TokenMeter</code> block in the code, so the same logic can be dropped into any other PWA that calls an AI model.</p>
-    </div>
-  </details>
 </section>
+</main>
 
+<!-- ============ AGENT SHEET ============ -->
 <style>
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.k{padding:12px 13px;display:grid;gap:4px;min-width:0}
-.k .v{font:600 20px/1.1 var(--mono);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k .v.bad{color:var(--bad)}
-.k .d{font-size:11px;color:var(--mute);font-family:var(--mono)}
-.k svg{width:100%;height:26px;display:block}
-</style>
-<section aria-label="Company metrics">
-  <div class="lbl" style="margin:0 2px 10px">Company metrics <span style="opacity:.7">· simulated numbers</span></div>
-  <div class="kpis" id="kpis"></div>
-</section>
-
-<style>
-.feed{padding:12px 14px;display:grid;gap:8px}
-.fl{list-style:none;padding:0;display:grid;gap:0;max-height:440px;overflow:auto}
-.fl li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;animation:in .35s ease}
-.fl li:first-child{border-top:0}
-.fl time{font:500 11px var(--mono);color:var(--mute);padding-top:2px}
-.fl .who{font:600 12px var(--mono)}
-@keyframes in{from{opacity:0;transform:translateY(-4px)}}
-</style>
-<section class="card feed" aria-label="Activity feed">
-  <span class="lbl">Activity feed</span>
-  <ul class="fl" id="feed"></ul>
-</section>
-</div>
-</div>
-
-<style>
-.foot{text-align:center;color:var(--mute);font-size:12px;padding:26px 0 10px}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{position:fixed;inset:0;background:rgba(3,4,10,.6);display:none;align-items:flex-end;justify-content:center;z-index:30;backdrop-filter:blur(3px)}
 .sheet.on{display:flex}
-.sh{width:min(560px,100%);max-height:78vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:3px solid var(--c)}
-.sh h3{font:700 20px var(--disp)}
-.sh .log{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px;font:13px/1.45 var(--mono);color:var(--mute)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;transition:.3s;z-index:30;max-width:90vw;pointer-events:none}
+.sh{width:min(600px,100%);max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:3px solid var(--c);background:#121628;display:grid;gap:14px}
+@media (min-width:700px){.sheet{align-items:center}.sh{border-radius:22px}}
+.sh h3{font:800 21px/1.1 var(--disp)}
+.shsec{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
+.shsec p{font-size:12.5px;color:var(--mute)}
+.shlog{list-style:none;padding:0;display:grid;gap:8px;font-size:13px}
+.shlog li{padding:9px 11px;border-radius:11px;background:rgba(0,0,0,.2)}
+.shlog em{font:600 10.5px var(--mono);font-style:normal;color:var(--dim);display:block}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:13px;font-size:14px;font-weight:600;transition:.3s;z-index:40;max-width:90vw;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:var(--dim);font-size:12px;padding:28px 0 0}
 </style>
-<footer class="foot">Designed &amp; Architected by Krishnamurthy Kandregula · Made by Claude</footer>
-</div>
-
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
-  <div class="card sh" id="sh">
-    <div class="ag-h"><div class="av" id="shAv"></div><div><h3 id="shT"></h3><small class="sub" id="shR"></small></div><button class="btn" id="shX" style="margin-left:auto">Close</button></div>
-    <div class="bar" style="margin-top:14px"><button class="btn pri" id="nudge">⚡ Nudge (work 30% faster)</button><button class="btn" id="ask">Ask for status</button><button class="btn" id="unload" hidden>Unload</button></div>
-    <ul class="log" id="shLog"></ul>
+  <div class="sh" id="sh">
+    <div class="agh"><div class="av" id="shAv"></div><div style="min-width:0"><h3 id="shT"></h3><small style="color:var(--mute)" id="shR"></small></div><button class="ib" id="shX" style="margin-left:auto" aria-label="Close"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="shsec"><span class="lbl">Right now</span><div id="shNow" style="font-size:14px"></div></div>
+    <div class="shsec" id="shPri"><span class="lbl">Prioritise</span><p>Tells this agent its current task is urgent: it finishes 30% faster. Use it when one agent is holding up the others. If it's idle, the boost applies to its next task.</p><button class="btn sm" id="nudge">⚡ Prioritise current task</button></div>
+    <div class="shsec"><span class="lbl" id="shInstrL">Give an instruction</span><p id="shInstrP">Your note goes into this agent's next piece of work. With an AI engine on, the agent follows it in what it writes.</p><textarea class="fb" id="instr" maxlength="200" placeholder="e.g. Focus on Warangal first" style="width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.25);min-height:64px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" id="sendInstr">Send instruction</button><button class="btn sm" id="ask">Ask for status</button><button class="btn sm" id="unload" hidden>Remove stakeholder</button></div></div>
+    <div class="shsec"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Work log</span><button class="btn sm ghost" id="shExport">Export .md</button></div><ul class="shlog" id="shLog"></ul></div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-const $=s=>document.querySelector(s);
+/* ================= utilities ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.round(R(a,b)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=v=>{const s=v<0?'−':'';v=Math.abs(v);return s+(v>=1e7?'₹'+(v/1e7).toFixed(2)+' Cr':v>=1e5?'₹'+(v/1e5).toFixed(1)+' L':'₹'+Math.round(v/1e3)+'K')};
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
+/* ================= company model ================= */
 const AG={
   founder:{n:'You',role:'Founder',s:'YOU',x:300,y:222},
   ceo:{n:'CEO',role:'Strategy & planning',s:'CEO',x:300,y:62},
@@ -345,542 +492,638 @@ const AG={
 };
 const DEPTS=['ceo','research','marketing','dev','sales','finance'];
 const LINKS=[['ceo','research'],['ceo','marketing'],['ceo','dev'],['ceo','sales'],['ceo','finance'],['research','marketing'],['research','dev'],['research','sales'],['dev','marketing'],['marketing','sales'],['sales','finance'],['dev','finance'],['marketing','finance']];
-
-/* Stakeholders: outside the company, review an agent's output once a month, then steer it. phase = step they act in. */
 const SH={
   investor:{n:'Investor',role:'Board seat · watches burn & growth',s:'INV',x:40,y:34,watch:['ceo','finance'],phase:5,dur:3,src:'finance',lbl:'Monthly P&L',prefers:s=>s.runway!==null&&s.runway<8?'lean':'mkt'},
   advisor:{n:'Advisor',role:'Mentor · reviews strategy & research',s:'ADV',x:560,y:34,watch:['ceo','research','dev'],phase:2,dur:3,src:'research',lbl:'Research for review',prefers:()=>'dev'},
   customer:{n:'Customer',role:'Pilot customer · tests every release',s:'CUS',x:560,y:404,watch:['dev','sales','marketing'],phase:3,dur:3,src:'dev',lbl:'New release',prefers:s=>s.feats<4?'dev':'sales'},
   compliance:{n:'Compliance',role:'Legal & data-privacy review',s:'CMP',x:40,y:404,watch:['finance','marketing','dev'],phase:3,dur:2.5,src:'marketing',lbl:'Campaign for review',prefers:()=>'lean'}
 };
-const loaded=new Set();
 const N=k=>AG[k]||SH[k];
 const col=k=>k==='founder'?'fo':AG[k]?k:'stk';
-
+const nm=k=>k==='founder'?'You':(N(k)||{n:k}).n;
 const PRESETS={
  kirana:{name:'KiranaVoice',pitch:'Voice ordering for neighbourhood kirana stores',seg:'kirana owners',price:499,
-  feats:['Telugu voice order capture','WhatsApp order sync','Udhaar credit ledger','Low-stock alerts','UPI payment links','Daily sales summary','Distributor reorder','Hindi voice support'],
+  feats:['Telugu voice order capture','WhatsApp order sync','Udhaar credit ledger','Low-stock alerts','UPI payment links','Daily sales summary','Distributor reorder','Hindi voice support','Festival offer builder','Multi-store view'],
   pains:['writing orders by hand','chasing udhaar payments','missed WhatsApp orders','stock running out'],
-  camps:['Festive offer reels','Distributor co-marketing','Street demo van','Regional YouTube shorts','Kirana WhatsApp groups'],
-  comps:['generic billing apps','distributor apps','paper registers']},
+  camps:['Festive offer reels','Distributor co-marketing','Street demo van','Regional YouTube shorts','Kirana WhatsApp groups'],comps:['generic billing apps','distributor apps','paper registers']},
  clinic:{name:'ClinicDesk',pitch:'WhatsApp appointment booking for small clinics',seg:'single-doctor clinics',price:999,
-  feats:['WhatsApp booking bot','Token queue display','SMS reminders','Prescription PDFs','Follow-up nudges','Payment at booking','Patient history view','Multi-doctor calendar'],
+  feats:['WhatsApp booking bot','Token queue display','SMS reminders','Prescription PDFs','Follow-up nudges','Payment at booking','Patient history view','Multi-doctor calendar','Lab report sharing','Telugu voice booking'],
   pains:['phone lines always busy','no-show patients','crowded waiting rooms','lost patient records'],
-  camps:['Doctor association talks','Google Maps profile drive','Pharmacy referral cards','Case-study reels'],
-  comps:['big hospital apps','receptionist + register','generic calendars']},
+  camps:['Doctor association talks','Google Maps profile drive','Pharmacy referral cards','Case-study reels'],comps:['big hospital apps','receptionist + register','generic calendars']},
  tutor:{name:'TutorLoop',pitch:'AI homework helper for Telugu-medium students',seg:'parents of Class 6–10 students',price:199,
-  feats:['Photo-to-solution','Telugu explanations','Weekly parent report','Exam practice packs','Voice doubt solving','Streaks & rewards','Teacher dashboard','Offline mode'],
+  feats:['Photo-to-solution','Telugu explanations','Weekly parent report','Exam practice packs','Voice doubt solving','Streaks & rewards','Teacher dashboard','Offline mode','Previous papers bank','Doubt-clearing live hour'],
   pains:['no help at home after school','costly tuition','English-only apps','exam anxiety'],
-  camps:['School-gate demos','Parent WhatsApp forwards','Exam-season ads','Teacher ambassador plan'],
-  comps:['tuition centres','English-only edtech','YouTube lessons']}
+  camps:['School-gate demos','Parent WhatsApp forwards','Exam-season ads','Teacher ambassador plan'],comps:['tuition centres','English-only edtech','YouTube lessons']}
 };
 const CITIES=['Hyderabad','Vijayawada','Warangal','Guntur','Vizag','Karimnagar','Nellore','Tirupati'];
+const GATES={
+  plan:{n:'Monthly plan',who:'ceo',d:'The CEO\'s targets for the month, before any department starts.'},
+  budget:{n:'Budget',who:'finance',d:'Finance\'s ad budget for the month.'},
+  campaign:{n:'Campaign',who:'marketing',d:'Marketing\'s campaign, before it goes live.'},
+  release:{n:'Release',who:'dev',d:'The developer\'s release, before it ships to customers.'},
+  decision:{n:'Month-end decision',who:'ceo',d:'Where to push next month. Always on.',fixed:true}
+};
+const DEC={
+  mkt:{t:'Pour fuel into marketing',d:'Ad budget +60%. More reach and leads, higher burn.',f:s=>{s.mkt=Math.min(4,s.mkt*1.6)}},
+  dev:{t:'Hire another developer',d:'+₹1.5 L/month. Ships extra features; product fits better.',f:s=>{s.devN+=1}},
+  sales:{t:'Go upmarket',d:'Bigger customers: price ×1.4, but fewer deals close.',f:s=>{s.priceX*=1.4;s.sales*=.82}},
+  lean:{t:'Tighten the burn',d:'Ad budget −30%, team cost −₹40K. Slower growth, longer runway.',f:s=>{s.mkt=Math.max(.4,s.mkt*.7);s.team=Math.max(150000,s.team-40000)}}
+};
 
-let cfg, st, sel='kirana', speed=1;
+/* ================= settings ================= */
+const settings=Object.assign({idea:'kirana',gates:{plan:true,budget:false,campaign:true,release:true,decision:true},auto:false,autoDelay:8,engine:'sim',provider:'anthropic',keys:{},models:{},remember:false},store.get('sib.settings',{}));
+if(settings.apiKey){settings.keys=settings.keys||{};settings.keys.anthropic=settings.keys.anthropic||settings.apiKey;delete settings.apiKey}
+if(settings.model&&!settings.models.anthropic){settings.models.anthropic=settings.model;delete settings.model}
+if(!settings.remember)settings.keys={};
+const loaded=new Set(store.get('sib.stk',[]).filter(k=>SH[k]));
+function saveSettings(){const c={...settings};if(!c.remember)c.keys={};store.set('sib.settings',c);store.set('sib.stk',[...loaded].filter(k=>k!=='custom'))}
 
-/* ---------- TokenMeter: reusable estimate + budget gate for any AI-powered PWA ---------- */
+/* ================= TokenMeter (reusable) ================= */
 const TokenMeter={
   cfg:{budget:50000,share:.3,rpm:30,maxOut:120,rateIn:85,rateOut:425},
   reset(){this.inT=0;this.outT=0;this.calls=0;this.blocked=0;this.saved=0;this.by={};this.byMonth={};this.log=[];this.ts=[]},
-  est(text){text=String(text||'');const indic=(text.match(/[\u0900-\u0DFF]/g)||[]).length;return Math.ceil((text.length-indic)/4)+Math.ceil(indic/1.5)+8},
-  used(){return this.inT+this.outT},
-  pct(){return this.used()/this.cfg.budget},
+  est(t){t=String(t||'');const ind=(t.match(/[ऀ-෿]/g)||[]).length;return Math.ceil((t.length-ind)/4)+Math.ceil(ind/1.5)+8},
+  used(){return this.inT+this.outT},pct(){return this.used()/this.cfg.budget},
   zone(){const p=this.pct();return p>=1?'stopped':p>=.9?'critical':p>=.7?'economy':'normal'},
   outReserve(){return this.zone()==='economy'?Math.round(this.cfg.maxOut/2):this.cfg.maxOut},
-  check(who,inT){
-    const need=inT+this.outReserve(), B=this.cfg.budget, z=this.zone();
-    if(this.used()+need>B)return {ok:false,reason:'budget used up'};
-    if(z==='critical'&&who!=='ceo')return {ok:false,reason:'critical zone: CEO only'};
-    if((this.by[who]||0)+need>this.cfg.share*B)return {ok:false,reason:'agent share cap'};
-    const now=Date.now();this.ts=this.ts.filter(t=>now-t<60000);
-    if(this.ts.length>=this.cfg.rpm)return {ok:false,reason:'rate limit'};
-    this.ts.push(now);return {ok:true,need};
-  },
-  record(who,inT,outT,status,reason,saved){
-    const m=(typeof st!=='undefined'&&st.month)||0;
+  check(who,inT){const need=inT+this.outReserve(),B=this.cfg.budget;
+    if(this.used()+need>B)return{ok:false,reason:'budget used up'};
+    if(this.zone()==='critical'&&who!=='ceo')return{ok:false,reason:'critical: CEO only'};
+    if((this.by[who]||0)+need>this.cfg.share*B)return{ok:false,reason:'agent cap reached'};
+    const now=Date.now();this.ts=this.ts.filter(t=>now-t<60000);if(this.ts.length>=this.cfg.rpm)return{ok:false,reason:'rate limit'};
+    this.ts.push(now);return{ok:true}},
+  record(who,inT,outT,status,reason,saved){const m=st&&st.month||0;
     if(status==='blocked'){this.blocked++;this.saved+=saved||0}else{this.inT+=inT;this.outT+=outT;this.calls++;this.by[who]=(this.by[who]||0)+inT+outT;this.byMonth[m]=(this.byMonth[m]||0)+inT+outT}
-    this.log.unshift({m,who,inT,outT,status,reason});if(this.log.length>40)this.log.pop();
-    renderMeter();
-  },
+    this.log.unshift({m,who,inT,outT,status,reason});if(this.log.length>40)this.log.pop();renderUsage()},
   cost(){return this.inT*this.cfg.rateIn/1e6+this.outT*this.cfg.rateOut/1e6}
 };
 TokenMeter.reset();
 
-/* ---------- Live AI (Claude via the artifact's sample capability) ---------- */
-let AI=null, aiCool=0;
-const aiOn=()=>!!AI&&$('#ai').checked;
-function setMode(){const m=$('#mode');m.textContent=aiOn()?'LIVE AI':'SIMULATED';m.classList.toggle('live',aiOn())}
-(async()=>{try{if(window.claude&&window.claude.use){AI=await window.claude.use('sample');if(AI){$('#aiWrap').hidden=false;setMode()}}}catch(e){}})();
-/* Every AI call passes the meter. In simulated mode it records a projection using `fallback` as the would-be reply. */
+/* ================= AI engines ================= */
+let AI=null, DL=null, aiCool=0;
+const inArtifact=!!(window.claude&&window.claude.use);
+/* BYOK providers. Model names change often, so the field is free text with suggestions, and "Load my models" asks the provider. */
+const PROV={
+  anthropic:{n:'Anthropic',ph:'sk-ant-…',get:'console.anthropic.com → API Keys',url:'https://console.anthropic.com/settings/keys',def:'claude-haiku-5-5',sug:['claude-haiku-5-5','claude-sonnet-5-5','claude-opus-5-5'],note:'Claude models. Haiku is the cheapest and fast enough for this app.'},
+  openai:{n:'OpenAI',ph:'sk-…',get:'platform.openai.com → API keys',url:'https://platform.openai.com/api-keys',def:'gpt-6-luna',sug:['gpt-6-luna','gpt-6.2-sol','gpt-6.2-astra','gpt-5.4-mini'],note:'GPT models. Luna is the low-cost one. If OpenAI blocks calls from the browser, use OpenRouter with an OpenAI model instead.'},
+  gemini:{n:'Google Gemini',ph:'AIza…',get:'aistudio.google.com → Get API key',url:'https://aistudio.google.com/apikey',def:'gemini-3.5-flash-lite',sug:['gemini-3.5-flash-lite','gemini-3.7-flash','gemini-3.6-flash','gemini-3.1-pro-preview'],note:'Gemini models. Flash-Lite is the cheapest; AI Studio has a free tier.'},
+  openrouter:{n:'OpenRouter',ph:'sk-or-…',get:'openrouter.ai → Keys',url:'https://openrouter.ai/keys',def:'openrouter/auto',sug:['openrouter/auto'],note:'One key for hundreds of models from many companies. Model IDs look like "company/model"; tap Load my models to pick one.'}
+};
+const curKey=()=>(settings.keys||{})[settings.provider]||'';
+const curModel=()=>(settings.models||{})[settings.provider]||PROV[settings.provider].def;
+const aiOn=()=>settings.engine==='claude'?!!AI:settings.engine==='key'?!!curKey()&&!inArtifact:false;
+function engLabel(){return aiOn()?(settings.engine==='key'?'LIVE AI · '+PROV[settings.provider].n.split(' ').pop().toUpperCase():'LIVE AI'):'SIMULATED'}
+async function byok(prompt,maxOut){
+  const P=settings.provider,key=curKey(),model=curModel();let res,d,text='',inT=null,outT=null;
+  const fail=r=>{const e=new Error('http '+r.status);e.code=r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':r.status===404?'bad_model':'http_'+r.status;return e};
+  if(P==='anthropic'){
+    res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:maxOut,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok)throw fail(res);d=await res.json();text=(d.content||[]).map(c=>c.text||'').join('');if(d.usage){inT=d.usage.input_tokens;outT=d.usage.output_tokens}
+  }else if(P==='gemini'){
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//,''))}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:Math.max(maxOut,1024)}})});
+    if(!res.ok)throw fail(res);d=await res.json();text=((d.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');const u=d.usageMetadata;if(u){inT=u.promptTokenCount||0;outT=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)}
+  }else{
+    const url=P==='openai'?'https://api.openai.com/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
+    const h={'content-type':'application/json','authorization':'Bearer '+key};if(P==='openrouter')h['X-Title']='AI Startup in a Box';
+    const body={model,messages:[{role:'user',content:prompt}]};if(P==='openai')body.max_completion_tokens=Math.max(maxOut,1024);else body.max_tokens=Math.max(maxOut,600);
+    res=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)});
+    if(!res.ok)throw fail(res);d=await res.json();text=(d.choices||[])[0]?.message?.content||'';if(d.usage){inT=d.usage.prompt_tokens;outT=d.usage.completion_tokens}
+  }
+  return{text:String(text).trim(),exact:inT!=null?{inT,outT}:null};
+}
+async function listModels(){
+  const P=settings.provider,key=curKey();let r,d;
+  if(P==='anthropic'){r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});if(!r.ok)throw new Error(r.status);d=await r.json();return (d.data||[]).map(m=>m.id)}
+  if(P==='gemini'){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});if(!r.ok)throw new Error(r.status);d=await r.json();return (d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}
+  if(P==='openai'){r=await fetch('https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+key}});if(!r.ok)throw new Error(r.status);d=await r.json();return (d.data||[]).map(m=>m.id).filter(id=>/^(gpt|o\d|chat)/.test(id)&&!/audio|realtime|transcribe|tts|image|search/.test(id)).sort()}
+  r=await fetch('https://openrouter.ai/api/v1/models');if(!r.ok)throw new Error(r.status);d=await r.json();return ['openrouter/auto',...(d.data||[]).map(m=>m.id)];
+}
+async function callModel(prompt,json){
+  if(settings.engine==='claude'){
+    if(json){const v=await AI.json(prompt,{modelTier:'quick'});return{val:v,out:JSON.stringify(v)}}
+    const r=await AI(prompt,{modelTier:'quick'});const t=(r&&r.text||'').trim();return{val:t||null,out:t};
+  }
+  const r=await byok(prompt,json?500:TokenMeter.outReserve()+40),t=r.text;
+  if(json){const m=t.match(/\{[\s\S]*\}/);return{val:m?JSON.parse(m[0]):null,out:t,exact:r.exact}}
+  return{val:t||null,out:t,exact:r.exact};
+}
 async function ask(prompt,json,who='ceo',fallback=''){
-  const M=TokenMeter, inT=M.est(prompt), v=M.check(who,inT);
+  const M=TokenMeter,inT=M.est(prompt),v=M.check(who,inT);
   if(!v.ok){M.record(who,0,0,'blocked',v.reason,inT+M.outReserve());return null}
-  const tag=M.zone()==='economy'?'economy':'live';
   if(!aiOn()||Date.now()<aiCool){M.record(who,inT,M.est(fallback||'x'.repeat(240)),'projected');return null}
-  try{
-    let r,out;
-    if(json){r=await AI.json(prompt,{modelTier:'quick'});out=JSON.stringify(r)}
-    else{const x=await AI(prompt,{modelTier:'quick'});r=(x&&x.text||'').trim()||null;out=r||''}
-    M.record(who,inT,M.est(out),tag);return r;
+  const tag=M.zone()==='economy'?'economy':'live';
+  try{const r=await callModel(prompt,json);
+    if(r.exact)M.record(who,r.exact.inT,r.exact.outT,'exact');else M.record(who,inT,M.est(r.out),tag);
+    return r.val;
   }catch(e){
-    M.record(who,inT,e&&e.text?M.est(e.text):0,'error',e&&e.code||'error');
-    if(e&&e.code==='not_granted'){$('#ai').checked=false;setMode();toast('Live AI not allowed here, using simulation')}
-    else if(e&&e.code==='rate_limited'){aiCool=Date.now()+25000;toast('AI is busy, simulating for a moment')}
+    M.record(who,inT,0,'error',e&&e.code||'error');
+    if(e&&e.code==='not_granted'){settings.engine='sim';renderEngine();toast('Built-in AI not allowed here; switched to simulation')}
+    else if(e&&e.code==='bad_key'){settings.engine='sim';renderEngine();toast(PROV[settings.provider].n+' rejected the key; switched to simulation')}
+    else if(e&&e.code==='bad_model'){settings.engine='sim';renderEngine();toast('Model "'+curModel()+'" not found; pick another in Setup')}
+    else if(e&&e.code==='rate_limited'){aiCool=Date.now()+25000;toast('AI busy; simulating for a moment')}
+    else if(settings.engine==='key'){aiCool=Date.now()+15000;toast('Could not reach '+PROV[settings.provider].n+'; simulating for a moment')}
     return null;
   }
 }
-function teamCtx(max=10){
-  const lines=[];
-  DEPTS.forEach(d=>{const l=st.logs[d]&&st.logs[d][0];if(l)lines.push(`- ${AG[d].n}: ${l.replace(/^M\d+ · /,'')}`)});
-  loaded.forEach(k=>{const l=st.logs[k]&&st.logs[k][0];if(l)lines.push(`- Stakeholder ${SH[k].n}: ${l.replace(/^M\d+ · /,'')}`)});
-  return lines.slice(0,max).join('\n')||'- (nothing yet, first month)';
-}
-async function narrate(k,task,facts){
-  const a=N(k), isS=!!SH[k]; if(!a)return facts;
-  const eco=TokenMeter.zone()==='economy';
+(async()=>{if(!inArtifact)return;try{AI=await window.claude.use('sample')}catch(e){}try{DL=await window.claude.use('downloads')}catch(e){}renderEngine()})();
+
+function teamCtx(max){const L=[];DEPTS.forEach(d=>{const o=lastOut(d);if(o)L.push(`- ${AG[d].n}: ${o}`)});loaded.forEach(k=>{const o=lastOut(k);if(o)L.push(`- Stakeholder ${SH[k].n}: ${o}`)});return L.slice(0,max).join('\n')||'- (nothing yet, first month)'}
+async function narrate(k,task,facts,extra=''){
+  const a=N(k),isS=!!SH[k];if(!a)return facts;
+  const eco=TokenMeter.zone()==='economy', ins=st.instr[k];
   const p=`${isS?`You are ${a.n}, an outside stakeholder (${a.role}${a.care?'; you care about: '+a.care:''}) of`:`You are the ${a.n} agent (${a.role}) at`} ${cfg.name}, an Indian startup: ${cfg.pitch}. Customers: ${cfg.seg}, paying ₹${cfg.price}/month. Month ${st.month} of year one.
-Your task now: ${task}.
+Your task now: ${task}.${extra?'\n'+extra:''}${ins?`\nThe founder instructed you: "${ins}". Follow it.`:''}
 Company state: ${st.cust} customers, MRR ${inr(st.mrr)}, cash ${inr(st.cash)}, ${st.feats} features shipped.
 Latest from the team:
 ${teamCtx(eco?3:10)}
 Simulation result for your task (keep these exact numbers; invent no other metrics): ${facts}
 Write your update to the founder in ${eco?'1 sentence, under 25 words':'1–2 sentences, under 45 words'}, specific to this product and the Indian market. Plain text, no preamble, no markdown, no quotes.`;
-  const t=await ask(p,false,k,facts.length<120?facts+' '.repeat(120):facts);return t?t.slice(0,360):facts;
+  const t=await ask(p,false,k,facts);
+  if(ins){delete st.instr[k]}
+  if(t)return t.slice(0,400);
+  return ins?`${facts} (Following your instruction: "${ins}".)`:facts;
 }
 
-/* ---------- presets & stakeholder UI ---------- */
-function renderPresets(){
-  const box=$('#presets');box.innerHTML='';
-  [...Object.entries(PRESETS),['custom',{name:'Your real idea',pitch:'Type your own startup'}]].forEach(([k,p])=>{
-    const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',k===sel);
-    b.innerHTML=`${esc(p.name)}<small>${esc(p.pitch)}</small>`;
-    b.onclick=()=>{if(st&&st.running)return toast('Reset first to switch startups');sel=k;renderPresets()};
-    box.appendChild(b);
-  });
-  $('#custom').classList.toggle('on',sel==='custom');
-  const p=PRESETS[sel];
-  $('#pitch').innerHTML=p?`<b>${esc(p.name)}</b> · ${esc(p.pitch)} · selling to ${esc(p.seg)} at ₹${p.price}/month`
-    :(AI?'Name your startup and describe it in one line. With Live AI on, Claude works out the customers, price, features and campaigns for it.':'Name your startup and describe it in one line.');
-}
-function renderStkChips(){
-  const box=$('#stkChips');box.innerHTML='';
-  const all=[...Object.keys(SH).filter(k=>k!=='custom'),'custom'];
-  all.forEach(k=>{
-    const s=SH[k], on=loaded.has(k);
-    const b=document.createElement('button');b.className='chip s';b.setAttribute('aria-pressed',on);
-    b.innerHTML=k==='custom'&&!s?`+ Custom stakeholder<small>Anyone who should supervise</small>`:`${on?'✓ ':''}${esc(s.n)}<small>${esc(s.role)}</small>`;
-    b.onclick=()=>{
-      if(k==='custom'&&!SH.custom){$('#stkCustom').classList.toggle('on');$('#sName').focus();return}
-      on?unloadStk(k):loadStk(k);
-    };
-    box.appendChild(b);
-  });
-}
-function loadStk(k){loaded.add(k);buildStk();renderStkChips();renderAgents();if(st.running){log(k,'joined as a stakeholder and will review work from '+SH[k].watch.map(w=>AG[w].n).join(', ')+'.')}}
-function unloadStk(k){loaded.delete(k);if(k==='custom')delete SH.custom;buildStk();renderStkChips();renderAgents()}
-$('#sAdd').onclick=()=>{
-  const n=$('#sName').value.trim(), c=$('#sCare').value.trim();
-  if(!n)return toast('Give the stakeholder a name');
-  SH.custom={n,role:c||'Outside stakeholder',care:c,s:n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'STK',x:40,y:222,watch:['ceo'],phase:5,dur:3,src:'ceo',lbl:'Month summary',prefers:()=>recommend()};
-  $('#stkCustom').classList.remove('on');$('#sName').value='';$('#sCare').value='';loadStk('custom');
-};
+/* ================= state ================= */
+let cfg, st, speed=1;
+function readNum(id,d){const v=+$(id).value;return Number.isFinite(v)&&$(id).value!==''?v:d}
 function buildCfg(){
-  if(sel!=='custom')return JSON.parse(JSON.stringify(PRESETS[sel]));
-  const n=$('#cName').value.trim()||'NovaCo', p=$('#cPitch').value.trim()||'An AI tool for small businesses';
-  return {name:n,pitch:p,seg:'early-adopter SMEs',price:799,
-    feats:['Onboarding flow','Core AI workflow','WhatsApp integration','Analytics dashboard','Team accounts','Payments','Mobile app shell','Vernacular support'],
-    pains:['too much manual work','tools are too complex','no local-language support','high cost of existing tools'],
-    camps:['Founder-led LinkedIn posts','SME community webinars','Referral programme','Short-video demos'],
-    comps:['spreadsheets','enterprise suites','local agencies']};
+  let c;
+  if(settings.idea!=='custom')c=JSON.parse(JSON.stringify(PRESETS[settings.idea]));
+  else{const n=$('#cName').value.trim()||'NovaCo',p=$('#cPitch').value.trim()||'An AI tool for small businesses';
+    c={name:n,pitch:p,seg:'early-adopter small businesses',price:799,
+      feats:['Onboarding flow','Core AI workflow','WhatsApp integration','Analytics dashboard','Team accounts','Payments','Mobile app shell','Vernacular support','Referral system','Admin console'],
+      pains:['too much manual work','tools are too complex','no local-language support','high cost of existing tools'],
+      camps:['Founder-led LinkedIn posts','SME community webinars','Referral programme','Short-video demos'],comps:['spreadsheets','enterprise suites','local agencies']}}
+  const pr=readNum('#nPrice',0);if(pr>0)c.price=pr;
+  return c;
 }
+function fresh(){
+  const cash=readNum('#nCash',50)*1e5, cust=Math.max(0,Math.round(readNum('#nCust',0)));
+  return {running:false,paused:false,over:false,month:0,phase:-1,jobs:[],clock:0,months:{},
+    cash,mrr:0,cust,leads:0,feats:0,reach:0,burn:0,runway:null,newDeals:0,target:0,push:1,
+    team:readNum('#nTeam',260000),adBase:readNum('#nAd',60000),devN:Math.max(1,Math.min(6,Math.round(readNum('#nDev',1)))),mkt:1,sales:1,priceX:1,fit:1,adSpend:0,adP:0,penalty:1,bonusLeads:0,campBoost:1,bugs:0,tests:0,hold:false,
+    featQ:[],curFeat:'',lastFeat:'',camp:'',hist:{cash:[cash],mrr:[0],cust:[cust]},outs:[],events:[],spans:[],approvals:[],monthly:[],instr:{},nudged:{},apSeq:0};
+}
+const outsOf=k=>st.outs.filter(o=>o.who===k);
+const lastOut=k=>{for(let i=st.outs.length-1;i>=0;i--)if(st.outs[i].who===k)return st.outs[i].text;return ''};
+const teamCost=()=>st.team+(st.devN-1)*150000;
+const expectedDeals=()=>Math.max(2,Math.round(st.adBase*st.mkt/5.2*(1+st.feats*.07)*.008*.12*st.sales));
 
-/* ---------- network SVG ---------- */
+/* ================= events & timeline ================= */
+function ev(type,who,text,to){const e={m:st.month,t:+st.clock.toFixed(1),tm:+(st.clock-(st.months[st.month]?st.months[st.month].t0:0)).toFixed(1),type,who,to:to||'',text};st.events.push(e);renderActs();markDirty();return e}
+let dirty=true;function markDirty(){dirty=true}
+
+/* ================= network SVG ================= */
 const NS='http://www.w3.org/2000/svg';
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
-const edgeEls={}; let stkEdgeEls={};
-const key=(a,b)=>[a,b].sort().join('|');
+const edgeEls={};let stkEdgeEls={};const key=(a,b)=>[a,b].sort().join('|');
 function drawNode(k,a,parent,small){
-  const r=small?20:k==='founder'?36:30, c=`var(--${col(k)})`;
-  const g=el('g',{class:'node'+(small?' sm':''),id:'n-'+k,tabindex:0,role:'button','aria-label':a.n},parent);
-  g.style.color=c;
+  const r=small?20:k==='founder'?36:30,c=`var(--${col(k)})`;
+  const g=el('g',{class:'node'+(small?' sm':''),id:'n-'+k,tabindex:0,role:'button','aria-label':nm(k)},parent);g.style.color=c;
   el('circle',{cx:a.x,cy:a.y,r:r+8,class:'ring',stroke:c},g);
-  a.C=2*Math.PI*(r+4);
-  a.pr=el('circle',{cx:a.x,cy:a.y,r:r+4,class:'prog',stroke:c,'stroke-dasharray':a.C.toFixed(1),'stroke-dashoffset':a.C.toFixed(1)},g);
+  a.C=2*Math.PI*(r+4);a.pr=el('circle',{cx:a.x,cy:a.y,r:r+4,class:'prog',stroke:c,'stroke-dasharray':a.C.toFixed(1),'stroke-dashoffset':a.C.toFixed(1)},g);
   el('circle',{cx:a.x,cy:a.y,r,class:'disc',stroke:c},g);
   const t=el('text',{x:a.x,y:a.y+(small?3.5:4.5),class:'ini',fill:c},g);t.textContent=a.s;
-  const below=true;
-  const n=el('text',{x:a.x,y:below?a.y+r+(small?15:22):a.y-r-8,class:'nm'},g);
-  n.textContent=k==='founder'?'Founder (you)':small?a.n.slice(0,12):a.n+' agent';
+  const n=el('text',{x:a.x,y:a.y+r+(small?15:22),class:'nm'},g);n.textContent=k==='founder'?'Founder (you)':small?a.n.slice(0,12):a.n+' agent';
   if(k!=='founder'){g.onclick=()=>openSheet(k);g.onkeydown=e=>{if(e.key==='Enter')openSheet(k)}}
 }
-function buildNet(){
-  const E=$('#edges'),Nd=$('#nodes');
+function buildNet(){const E=$('#edges'),Nd=$('#nodes');
   DEPTS.forEach(d=>{const a=AG.founder,b=AG[d];edgeEls[key('founder',d)]=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'edge sup'},E)});
   LINKS.forEach(([x,y])=>{const a=AG[x],b=AG[y];edgeEls[key(x,y)]=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'edge'},E)});
-  Object.entries(AG).forEach(([k,a])=>drawNode(k,a,Nd,false));
-}
-function buildStk(){
-  const E=$('#stkEdges'),Nd=$('#stkNodes');E.innerHTML='';Nd.innerHTML='';stkEdgeEls={};
-  loaded.forEach(k=>{const s=SH[k];
-    s.watch.forEach(w=>{const b=AG[w];stkEdgeEls[key(k,w)]=el('line',{x1:s.x,y1:s.y,x2:b.x,y2:b.y,class:'edge stk'},E)});
-    drawNode(k,s,Nd,true);
-  });
-}
+  Object.entries(AG).forEach(([k,a])=>drawNode(k,a,Nd,false))}
+function buildStk(){const E=$('#stkEdges'),Nd=$('#stkNodes');E.innerHTML='';Nd.innerHTML='';stkEdgeEls={};
+  loaded.forEach(k=>{const s=SH[k];s.watch.forEach(w=>{const b=AG[w];stkEdgeEls[key(k,w)]=el('line',{x1:s.x,y1:s.y,x2:b.x,y2:b.y,class:'edge stk'},E)});drawNode(k,s,Nd,true)})}
 let parts=[];
-function send(from,to,label){
-  const a=N(from),b=N(to); if(!a||!b)return;
-  const c=`var(--${col(from)})`;
-  const g=el('g',{},$('#parts'));
-  const tail=el('circle',{r:3,fill:c,opacity:.35},g), dot=el('circle',{r:5.5,fill:c},g);
-  const ed=edgeEls[key(from,to)]||stkEdgeEls[key(from,to)]; if(ed){ed.classList.add('hot');ed.style.stroke=c}
-  parts.push({a,b,g,dot,tail,t:0,ed});
-  log(from,`→ ${to==='founder'?'You':b.n}: ${label}`);
-}
+function send(from,to,label){const a=N(from),b=N(to);if(!a||!b)return;const c=`var(--${col(from)})`;
+  const g=el('g',{},$('#parts'));const tail=el('circle',{r:3,fill:c,opacity:.35},g),dot=el('circle',{r:5.5,fill:c},g);
+  const ed=edgeEls[key(from,to)]||stkEdgeEls[key(from,to)];if(ed){ed.classList.add('hot');ed.style.stroke=c}
+  parts.push({a,b,g,dot,tail,t:0,ed});ev('handoff',from,label,to)}
 
-/* ---------- state ---------- */
-function fresh(){
-  return {running:false,paused:false,month:0,phase:-1,jobs:[],gate:null,over:false,
-    cash:5e6,mrr:0,cust:0,leads:0,feats:0,reach:0,burn:0,runway:null,newDeals:0,target:0,
-    team:260000,devN:1,mkt:1,sales:1,priceX:1,fit:1,adSpend:0,penalty:1,bonusLeads:0,
-    featQ:[],curFeat:'',lastFeat:'',camp:'',hist:{cash:[5e6],mrr:[0],cust:[0]},logs:{},nudged:{}};
-}
-const logsOf=k=>st.logs[k]||(st.logs[k]=[]);
-
-/* ---------- jobs: agents in one phase run in parallel; done() returns the facts ---------- */
-const job=(a,task,dur,msgs,done)=>({a,task,dur,msgs,done,p:0});
-function deptPhases(){
-  const s=st,c=cfg;
-  return [
-   ()=>[job('ceo',`Setting Month ${s.month} OKRs`,3.2,[['founder','ceo','Founder brief: grow '+c.name]],()=>{
-      s.target=s.cust+Math.max(4,Math.round((s.cust*.35+5)*s.mkt));
-      return `OKRs: reach ${s.target} customers, ship 1 feature, keep runway above 6 months`;})],
-   ()=>{s.curFeat=s.featQ.shift()||('v'+(s.feats+1)+' improvements');return [
-      job('research','Market & competitor scan',5,[['ceo','research','Research brief']],()=>{
-        s.fit=Math.min(1.5,R(.85,1.2)*(1+s.feats*.03));
-        return `Interviewed ${RI(8,25)} ${c.seg}. #1 pain: ${pick(c.pains)}. Main competitor type: ${pick(c.comps)}.`}),
-      job('dev','Building: '+s.curFeat,6,[['ceo','dev','Build ticket: '+s.curFeat]],()=>`"${s.curFeat}" code complete, in review`),
-      job('finance','Allocating monthly budget',3,[['ceo','finance','Budget request']],()=>{
-        s.adSpend=Math.round(60000*s.mkt); return `Ad budget ${inr(s.adSpend)}, team cost ${inr(s.team+(s.devN-1)*150000)}`})]},
-   ()=>{s.camp=pick(c.camps);return [
-      job('marketing','Campaign: '+s.camp,5,[['ceo','marketing','Campaign brief'],['research','marketing','Buyer personas']],()=>{
-        s.reach=Math.round(s.adSpend/R(4,6.5)*s.fit*(1+s.feats*.07)*s.penalty); s.penalty=1;
-        return `"${s.camp}" reached ${s.reach.toLocaleString('en-IN')} people`}),
-      job('sales','Building prospect list',4,[['ceo','sales','Customer targets'],['research','sales','Ideal customer profile']],()=>`${RI(30,90)} ${c.seg} shortlisted in ${pick(CITIES)} and ${pick(CITIES)}`),
-      job('dev','QA & release',3.2,[['research','dev','Top feature asks']],()=>{
-        s.feats+=1; s.lastFeat=s.curFeat;
-        if(s.devN>1&&s.featQ.length&&Math.random()<.5*(s.devN-1)){s.feats+=1;const x=s.featQ.shift();return `Shipped "${s.curFeat}" and "${x}" (second developer)`}
-        return `Shipped "${s.curFeat}", ${RI(40,140)} tests passing`})]},
-   ()=>[
-      job('marketing','Content & retargeting',3.5,[['dev','marketing','Release notes']],()=>{
-        s.leads=Math.round(s.reach*.02*s.fit)+s.bonusLeads; s.bonusLeads=0; return `${s.leads} qualified leads handed to Sales`}),
-      job('sales','Outreach & demos',5.5,[['marketing','sales','Fresh leads']],()=>{
-        const demos=Math.round(s.leads*R(.35,.5)), deals=Math.max(0,Math.round(s.leads*.15*s.sales*s.fit));
-        const churn=Math.round(s.cust*.03); s.cust=Math.max(0,s.cust+deals-churn); s.newDeals=deals;
-        s.mrr=Math.round(s.cust*c.price*s.priceX);
-        return `${s.leads} leads, ${demos} demos, ${deals} closed${churn?`, ${churn} churned`:''}`})],
-   ()=>[job('finance','Closing the books',4,[['sales','finance','Bookings'],['dev','finance','Cloud bill'],['marketing','finance','Ad spend']],()=>{
-      s.burn=s.team+(s.devN-1)*150000+s.adSpend+8000*s.feats; s.cash+=s.mrr-s.burn;
-      const net=s.burn-s.mrr; s.runway=net>0?Math.max(0,s.cash/net):Infinity;
+/* ================= jobs ================= */
+const job=(a,task,dur,msgs,o={})=>Object.assign({a,task,dur,msgs,p:0,rev:0},o);
+function deptPhase(i){
+  const s=st,c=cfg,m=s.month;
+  if(i===0){s.curFeat=s.featQ.shift()||('v'+(s.feats+1)+' improvements');s.push=1;
+    return [job('ceo',`Planning Month ${m}`,3.2,[['founder','ceo','Grow '+c.name]],{gate:'plan',
+      run:j=>{if(!j.rev)s.target=s.cust+Math.round(expectedDeals()*1.1);return `Month ${m} plan: reach ${s.target} customers (+${s.target-s.cust}), ship "${s.curFeat}", run one campaign, keep runway above 6 months.`},
+      revise:[{label:'More ambitious target',fn:()=>{s.target=s.cust+Math.ceil((s.target-s.cust)*1.4);s.push=1.08}},{label:'More conservative',fn:()=>{s.target=s.cust+Math.max(2,Math.floor((s.target-s.cust)*.7));s.push=.97}}]})]}
+  if(i===1)return [
+    job('research','Market & competitor scan',5,[['ceo','research','Research brief']],{run:()=>{s.fit=Math.min(1.5,R(.85,1.2)*(1+s.feats*.03));return `Interviewed ${RI(8,25)} ${c.seg}. #1 pain: ${pick(c.pains)}. Main competitor type: ${pick(c.comps)}.`}}),
+    job('dev','Building: '+s.curFeat,6,[['ceo','dev','Build: '+s.curFeat]],{run:()=>`"${s.curFeat}" code complete, going to QA.`}),
+    job('finance','Allocating the monthly budget',3,[['ceo','finance','Budget request']],{gate:'budget',
+      run:j=>{if(!j.rev)s.adP=Math.round(s.adBase*s.mkt);return `Proposed ad budget ${inr(s.adP)} for Month ${m}, with team cost ${inr(teamCost())}.`},
+      commit:()=>{s.adSpend=s.adP;return `Budget locked: ${inr(s.adSpend)} for ads.`},
+      revise:[{label:'Spend 25% less',fn:()=>{s.adP=Math.round(s.adP*.75)}},{label:'Spend 25% more',fn:()=>{s.adP=Math.round(s.adP*1.25)}}]})];
+  if(i===2)return [
+    job('marketing','Planning the campaign',5,[['ceo','marketing','Campaign brief'],['research','marketing','Buyer personas']],{gate:'campaign',
+      run:j=>{if(!j.rev){s.camp=pick(c.camps);s.campBoost=1}const est=Math.round(s.adSpend/5.2*s.fit*(1+s.feats*.07)*s.penalty*s.campBoost);return `Proposed campaign "${s.camp}" on ${inr(s.adSpend)}: expected reach about ${fmt(est)} people.`},
+      commit:()=>{s.reach=Math.round(s.adSpend/R(4.6,5.8)*s.fit*(1+s.feats*.07)*s.penalty*s.campBoost);s.penalty=1;return `"${s.camp}" went live and reached ${fmt(s.reach)} people.`},
+      revise:[{label:'Try a different campaign',fn:()=>{const o=c.camps.filter(x=>x!==s.camp);s.camp=pick(o.length?o:c.camps);s.campBoost=R(.95,1.15)}},{label:'Make it more local',fn:()=>{s.campBoost*=1.08}}]}),
+    job('sales','Building the prospect list',4,[['ceo','sales','Targets'],['research','sales','Ideal customer profile']],{run:()=>`${RI(30,90)} ${c.seg} shortlisted in ${pick(CITIES)} and ${pick(CITIES)}.`}),
+    job('dev','QA & release',3.4,[['research','dev','Top feature asks']],{gate:'release',
+      run:j=>{if(!j.rev){s.bugs=RI(0,4);s.tests=RI(40,140)}return `"${s.curFeat}" is ready to ship: ${s.tests} tests passing, ${s.bugs} known minor bug${s.bugs===1?'':'s'}.`},
+      commit:()=>{if(s.hold){s.hold=false;s.featQ.unshift(s.curFeat);return `Release of "${s.curFeat}" held until next month.`}
+        s.feats++;s.lastFeat=s.curFeat;if(s.bugs>2)s.fit*=.97;
+        if(s.devN>1&&s.featQ.length&&Math.random()<.45*(s.devN-1)){s.feats++;const x=s.featQ.shift();return `Shipped "${s.curFeat}" and "${x}" (extra developer).`}
+        return `Shipped "${s.curFeat}" to customers.`},
+      revise:[{label:'More testing first',fn:()=>{s.bugs=0;s.tests+=RI(20,40);s.fit=Math.min(1.5,s.fit*1.03)}},{label:'Hold this release',final:true,fn:()=>{s.hold=true}}]})];
+  if(i===3)return [
+    job('marketing','Content & retargeting',3.5,[['dev','marketing','Release notes']],{run:()=>{s.leads=Math.round(s.reach*.008*s.fit)+s.bonusLeads;s.bonusLeads=0;return `${s.leads} qualified leads handed to Sales.`}}),
+    job('sales','Outreach & demos',5.5,[['marketing','sales','Fresh leads']],{run:()=>{
+      const demos=Math.round(s.leads*R(.35,.5)),deals=Math.max(0,Math.round(s.leads*.12*s.sales*s.fit*s.push)),churn=Math.round(s.cust*.03);
+      s.cust=Math.max(0,s.cust+deals-churn);s.newDeals=deals;s.mrr=Math.round(s.cust*c.price*s.priceX);
+      return `${s.leads} leads, ${demos} demos, ${deals} closed${churn?`, ${churn} churned`:''}. Now ${s.cust} customers.`}})];
+  if(i===4)return [job('finance','Closing the books',4,[['sales','finance','Bookings'],['dev','finance','Cloud bill'],['marketing','finance','Ad spend']],{run:()=>{
+      s.burn=teamCost()+s.adSpend+8000*s.feats;s.cash+=s.mrr-s.burn;const net=s.burn-s.mrr;s.runway=net>0?Math.max(0,s.cash/net):Infinity;
       ['cash','mrr','cust'].forEach(k=>s.hist[k].push(s[k]));
-      return `MRR ${inr(s.mrr)}, burn ${inr(s.burn)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}`})],
-   ()=>[job('ceo','Monthly review',3,[['finance','ceo','P&L report']],()=>{
-      const hit=s.cust>=s.target; return `${hit?'Hit':'Missed'} the customer target (${s.cust} of ${s.target}). Preparing a decision for the founder.`})]
-  ];
+      s.monthly.push({month:m,cash:s.cash,mrr:s.mrr,customers:s.cust,burn:s.burn,leads:s.leads,reach:s.reach,features:s.feats,target:s.target});
+      return `MRR ${inr(s.mrr)}, burn ${inr(s.burn)}, cash ${inr(s.cash)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}.`}})];
+  return [job('ceo','Monthly review',3,[['finance','ceo','P&L report']],{run:()=>{const hit=s.cust>=s.target;return `${hit?'Hit':'Missed'} the customer target: ${s.cust} of ${s.target}. Preparing a decision for the founder.`}})];
 }
 const STK_DONE={
-  investor:s=>{
-    if(s.runway!==null&&s.runway<6){s.mkt*=.9;send('investor','ceo','Board concern');return `Runway is only ${s.runway.toFixed(1)} months. Asked the CEO to cut ad spend by 10%.`}
-    if(s.month%3===0&&s.mrr>0&&Math.random()<.6){s.cash+=2e6;s.hist.cash[s.hist.cash.length-1]=s.cash;send('investor','finance','₹20 L follow-on');return `Happy with growth to ${s.cust} customers; committed a ₹20 L follow-on cheque.`}
-    send('investor','ceo','Board feedback');return `Reviewed the P&L (MRR ${inr(s.mrr)}, burn ${inr(s.burn)}). Expects ${s.target+3} customers next month.`},
+  investor:s=>{if(s.runway!==null&&s.runway<6){s.mkt*=.9;send('investor','ceo','Board concern');return `Runway is only ${s.runway.toFixed(1)} months. Asked the CEO to cut ad spend by 10%.`}
+    if(s.month%3===0&&s.mrr>0&&Math.random()<.6){s.cash+=2e6;s.hist.cash[s.hist.cash.length-1]=s.cash;send('investor','finance','₹20 L follow-on');return `Happy with ${s.cust} customers; committed a ₹20 L follow-on cheque.`}
+    send('investor','ceo','Board feedback');return `Reviewed the P&L (MRR ${inr(s.mrr)}, burn ${inr(s.burn)}). Wants faster growth next month.`},
   advisor:s=>{s.fit=Math.min(1.5,s.fit*1.06);send('advisor','ceo','Strategy advice');return `Told the team to focus on "${pick(cfg.pains)}" for ${cfg.seg}. Product fit +6%.`},
-  customer:s=>{
-    const r=RI(5,9);if(r>=7)s.fit=Math.min(1.5,s.fit*1.05);
-    let req=s.featQ.length?s.featQ.splice(RI(0,s.featQ.length-1),1)[0]:'faster support';s.featQ.unshift(req);
-    send('customer','dev','Feature request');
-    if(r>=8){const b=RI(5,15);s.bonusLeads+=b;send('customer','sales',`${b} referrals`)}
-    return `Rated "${s.lastFeat||'the product'}" ${r}/10 and asked for "${req}" next${r>=8?'; referring other '+cfg.seg:''}.`},
-  compliance:s=>{
-    send('compliance','marketing','Compliance review');
-    if(Math.random()<.3){s.penalty*=.9;return `Flagged consent wording in "${s.camp}". Fixed; next campaign reach −10%.`}
-    return `Cleared "${s.camp}" and data handling for "${s.lastFeat||'the app'}". No issues.`},
+  customer:s=>{const r=RI(5,9);if(r>=7)s.fit=Math.min(1.5,s.fit*1.05);const req=s.featQ.length?s.featQ.splice(RI(0,s.featQ.length-1),1)[0]:'faster support';s.featQ.unshift(req);send('customer','dev','Feature request');
+    if(r>=8){const b=RI(5,15);s.bonusLeads+=b;send('customer','sales',b+' referrals')}return `Rated "${s.lastFeat||'the product'}" ${r}/10 and asked for "${req}" next${r>=8?'; referring other '+cfg.seg:''}.`},
+  compliance:s=>{send('compliance','marketing','Compliance review');if(Math.random()<.3){s.penalty*=.9;return `Flagged consent wording in "${s.camp}". Fixed; next campaign reach −10%.`}return `Cleared "${s.camp}" and data handling for "${s.lastFeat||'the app'}". No issues.`},
   custom:s=>{send('custom','ceo','Stakeholder view');return `Reviewed Month ${s.month} with a focus on ${SH.custom.care||'overall progress'}. Customers ${s.cust}, MRR ${inr(s.mrr)}.`}
 };
-function phaseCount(){return 6}
-function buildPhase(i){
-  const jobs=deptPhases()[i]();
-  loaded.forEach(k=>{const s=SH[k];if(s.phase===i)jobs.push(job(k,'Reviewing: '+s.lbl.toLowerCase(),s.dur,[[s.src,k,s.lbl]],()=>STK_DONE[k](st)))});
-  return jobs;
-}
+const STEP_NAMES=['Plan','Research · Build · Budget','Campaign · Prospects · Release','Leads · Sales','Books','Review'];
+function buildPhase(i){const jobs=deptPhase(i);loaded.forEach(k=>{const s=SH[k];if(s.phase===i)jobs.push(job(k,'Reviewing: '+s.lbl.toLowerCase(),s.dur,[[s.src,k,s.lbl]],{run:()=>STK_DONE[k](st)}))});return jobs}
 
-/* ---------- decisions ---------- */
-const DEC={
-  mkt:{t:'Pour fuel into marketing',d:'Ad budget +60%. More reach and leads, higher burn.',f:s=>{s.mkt=Math.min(4,s.mkt*1.6)}},
-  dev:{t:'Hire another developer',d:'+₹1.5 L/month. Ships extra features, product fits better.',f:s=>{s.devN+=1}},
-  sales:{t:'Go upmarket',d:'Bigger customers: price ×1.4, but fewer deals close.',f:s=>{s.priceX*=1.4;s.sales*=.82}},
-  lean:{t:'Tighten the burn',d:'Ad budget −30%, team cost −₹40K. Slower growth, longer runway.',f:s=>{s.mkt=Math.max(.4,s.mkt*.7);s.team=Math.max(150000,s.team-40000)}}
-};
-function recommend(){const s=st;if(s.runway!==null&&s.runway<8)return 'lean';if(s.feats<3)return 'dev';if(s.cust<15)return 'mkt';return s.devN<2?'dev':'sales'}
-async function openGate(){
-  const s=st, rec=recommend(); const keys=Object.keys(DEC).filter(k=>k!==rec).sort(()=>Math.random()-.5).slice(0,2); keys.splice(RI(0,2),0,rec);
-  const views=[...loaded].map(k=>({k,who:SH[k].n,pick:keys.includes(SH[k].prefers(s))?SH[k].prefers(s):rec,note:''}));
-  s.gate={rec,keys,left:8,why:'',views,thinking:aiOn()};
-  send('ceo','founder','Decision needed for Month '+(s.month+1));
-  setPhase('Waiting on founder decision'); renderAgents(); renderDesk();
-  {
-    const g=s.gate;
-    const r=await ask(`You are the CEO agent of ${cfg.name}, an Indian startup: ${cfg.pitch}. Customers: ${cfg.seg} at ₹${cfg.price}/month.
-End of month ${s.month}: ${s.cust} customers (target was ${s.target}), MRR ${inr(s.mrr)}, monthly burn ${inr(s.burn)}, cash ${inr(s.cash)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}, ${s.feats} features shipped, ${s.devN} developer(s).
+/* ================= engine ================= */
+async function launch(){
+  cfg=buildCfg();st=fresh();st.running=true;TokenMeter.reset();
+  $$('.node').forEach(n=>n.classList.remove('work','think','wait'));parts.forEach(p=>p.g.remove());parts=[];
+  ev('system','founder',`Launched ${cfg.name}: ${cfg.pitch}. Cash ${inr(st.cash)}.`);
+  if(loaded.size)ev('system','founder','Stakeholders: '+[...loaded].map(k=>SH[k].n).join(', ')+'.');
+  ev('system','founder','Approval gates: '+Object.keys(GATES).filter(g=>settings.gates[g]).map(g=>GATES[g].n).join(', ')+'.');
+  go('live');renderAll();
+  if(aiOn()){
+    $('#nowTxt').textContent='CEO agent is reading your idea…';$('#n-ceo').classList.add('think');
+    const p=await ask(`Startup: ${cfg.name}: ${cfg.pitch}. Market: India.
+Return JSON only: {"mission":"one sentence","seg":"target customer segment, max 5 words","price":monthly price in INR as an integer,"feats":[10 short feature names in build order],"pains":[4 short customer pains],"camps":[4 short marketing campaign names],"comps":[3 competitor types]}`,true,'ceo');
+    $('#n-ceo').classList.remove('think');
+    if(p){const arr=(x,n)=>Array.isArray(x)&&x.length>=n?x.slice(0,10).map(v=>String(v).slice(0,48)):null;
+      if(settings.idea==='custom'){if(typeof p.seg==='string')cfg.seg=p.seg.slice(0,48);if(!(readNum('#nPrice',0)>0)&&Number.isFinite(+p.price)&&+p.price>0)cfg.price=Math.round(Math.min(50000,+p.price));['feats','pains','camps','comps'].forEach(f=>{const a=arr(p[f],3);if(a)cfg[f]=a})}
+      if(p.mission){const t=String(p.mission).slice(0,220);st.outs.push({m:0,who:'ceo',task:'Mission',text:'Mission: '+t,kind:'output'});ev('output','ceo','Mission: '+t)}}
+  }
+  st.featQ=[...cfg.feats];if(st.running)nextMonth();
+}
+function nextMonth(){if(st.over||!st.running)return;
+  if(st.month>=12)return endGame(true);
+  if(st.months[st.month])st.months[st.month].t1=st.clock;
+  st.month++;st.months[st.month]={t0:st.clock,t1:null};st.phase=-1;ev('system','founder',`Month ${st.month} begins.`);nextPhase()}
+function nextPhase(){st.phase++;
+  if(st.phase>=6){if(st.cash<=0)return endGame(false);return openDecision()}
+  st.jobs=buildPhase(st.phase);
+  st.jobs.forEach(j=>{j.msgs.forEach(m=>send(...m));j.span={m:st.month,who:j.a,task:j.task,t0:st.clock,t1:null,w0:null,w1:null,rev:0};st.spans.push(j.span);if(st.nudged[j.a]){j.dur*=.7;delete st.nudged[j.a]}});
+  renderAll()}
+async function complete(j){
+  const facts=j.run(j), gated=j.gate&&settings.gates[j.gate];
+  if(aiOn())j.think=true;renderAgents();
+  if(gated){
+    const txt=await narrate(j.a,j.rev?`Revised proposal (${GATES[j.gate].n.toLowerCase()})`:j.task,facts,`This is a proposal waiting for the founder's approval.${j.feedback?` The founder asked for changes: "${j.feedback}". Show how you changed it.`:''}`);
+    j.think=false;if(!alive(j))return;
+    j.awaiting=true;j.span.w0=st.clock;
+    const it={id:++st.apSeq,kind:'gate',gate:j.gate,who:j.a,m:st.month,rev:j.rev,title:GATES[j.gate].n+(j.rev?` · revision ${j.rev}`:''),text:txt,job:j,status:'pending',age:0,t:st.clock};
+    st.approvals.push(it);st.outs.push({m:st.month,who:j.a,task:j.task,text:txt,kind:'proposal'});
+    ev('approval',j.a,`Waiting for your approval: ${GATES[j.gate].n}`);send(j.a,'founder','Approval needed');
+    toast(`${nm(j.a)} needs your approval`);renderAll();return}
+  const res=j.commit?j.commit(j):facts;
+  const txt=await narrate(j.a,j.task,res);j.think=false;if(!alive(j))return;finish(j,txt);
+}
+const alive=j=>st.running&&!st.over&&st.jobs.includes(j);
+function finish(j,txt,kind='output'){j.fin=true;j.span.t1=j.span.t1||st.clock;
+  if(txt!=null){st.outs.push({m:st.month,who:j.a,task:j.task,text:txt,kind});ev(kind==='result'?'result':'output',j.a,txt)}
+  renderAll();
+  if(st.jobs.every(x=>x.fin)){const was=st.jobs;setTimeout(()=>{if(st.running&&!st.over&&st.jobs===was){st.jobs=[];nextPhase()}},350/speed)}}
+function resolveGate(it,action,opt,fb){
+  if(it.status!=='pending')return;const j=it.job;j.span.w1=st.clock;it.resolvedAt=st.clock;
+  if(action==='approve'||action==='auto'){it.status=action==='auto'?'auto':'approved';j.awaiting=false;
+    ev('decision','founder',`${action==='auto'?'Autopilot approved':'Approved'}: ${it.title}`,j.a);send('founder',j.a,'Approved');
+    const r=j.commit?j.commit(j):'';if(r)finish(j,r,'result');else{const o=st.outs.slice().reverse().find(o=>o.who===j.a&&o.kind==='proposal');if(o)o.kind='approved';finish(j,null)}}
+  else if(opt.final){opt.fn(st);it.status='held';it.note=opt.label;j.awaiting=false;ev('decision','founder',`${opt.label}: ${it.title}`,j.a);send('founder',j.a,opt.label);const r=j.commit?j.commit(j):'';finish(j,r||it.text,'result')}
+  else{opt.fn(st);it.status='revised';it.note=opt.label+(fb?` · "${fb}"`:'');j.awaiting=false;j.rev++;j.feedback=[opt.label,fb].filter(Boolean).join('. ');
+    j.p=0;j.dur=Math.max(1.6,j.dur*.5);j.span={m:st.month,who:j.a,task:j.task+' (revision '+j.rev+')',t0:st.clock,t1:null,w0:null,w1:null,rev:j.rev};st.spans.push(j.span);
+    ev('decision','founder',`Asked for changes (${opt.label}): ${it.title}${fb?` · "${fb}"`:''}`,j.a);send('founder',j.a,'Changes requested')}
+  renderAll()}
+function recommend(){const s=st;if(s.runway!==null&&s.runway<8)return 'lean';if(s.feats<3)return 'dev';if(s.cust<25)return 'mkt';return s.devN<2?'dev':'sales'}
+async function openDecision(){
+  const s=st,rec=recommend(),keys=Object.keys(DEC).filter(k=>k!==rec).sort(()=>Math.random()-.5).slice(0,2);keys.splice(RI(0,2),0,rec);
+  const views=[...loaded].map(k=>{const p=SH[k].prefers(s);return{k,who:SH[k].n,pick:keys.includes(p)?p:rec,note:''}});
+  const it={id:++s.apSeq,kind:'decision',who:'ceo',m:s.month,title:`Month ${s.month} decision`,rec,keys,views,why:'',status:'pending',age:0,t:s.clock,thinking:aiOn(),span:{m:s.month,who:'founder',task:'Month-end decision',t0:s.clock,t1:null,w0:s.clock,w1:null}};
+  s.spans.push(it.span);s.approvals.push(it);send('ceo','founder','Decision needed');ev('approval','ceo','Month-end decision is waiting for you.');toast('Month-end decision waiting');renderAll();
+  const r=await ask(`You are the CEO agent of ${cfg.name}, an Indian startup: ${cfg.pitch}. Customers: ${cfg.seg} at ₹${cfg.price}/month.
+End of month ${s.month}: ${s.cust} customers (target ${s.target}), MRR ${inr(s.mrr)}, burn ${inr(s.burn)}/month, cash ${inr(s.cash)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}, ${s.feats} features shipped, ${s.devN} developer(s).
 Team notes:
-${teamCtx()}
+${teamCtx(10)}
 Options for next month:
 ${keys.map(k=>`- ${k}: ${DEC[k].t}. ${DEC[k].d}`).join('\n')}
 Stakeholders: ${views.length?views.map(v=>`${v.who} (${SH[v.k].role}${SH[v.k].care?'; cares about '+SH[v.k].care:''})`).join('; '):'none'}.
-Return JSON only: {"rec": one of ${JSON.stringify(keys)}, "why": "one sentence, under 30 words, for the founder", "views": [{"who": stakeholder name, "pick": one of the option keys, "note": "under 14 words, in their voice"}]} with one entry per stakeholder listed (empty array if none).`,true,'ceo','{"rec":"mkt","why":"'+'x'.repeat(150)+'","views":['+views.map(()=>'{"who":"Investor","pick":"lean","note":"'+'x'.repeat(60)+'"}').join(',')+']}');
-    if(s.gate!==g)return;
-    if(r&&keys.includes(r.rec)){g.rec=r.rec;g.why=String(r.why||'').slice(0,240);
-      if(Array.isArray(r.views))g.views.forEach(v=>{const m=r.views.find(x=>x&&String(x.who).toLowerCase()===v.who.toLowerCase());if(m){if(keys.includes(m.pick))v.pick=m.pick;v.note=String(m.note||'').slice(0,120)}})}
-    if(g.thinking){g.thinking=false; renderDesk()}
-  }
+Return JSON only: {"rec":one of ${JSON.stringify(keys)},"why":"one sentence under 30 words for the founder","views":[{"who":stakeholder name,"pick":option key,"note":"under 14 words in their voice"}]} with one entry per stakeholder (empty array if none).`,true,'ceo','{"rec":"mkt","why":"'+'x'.repeat(150)+'","views":['+views.map(()=>'{"who":"x","pick":"lean","note":"'+'x'.repeat(60)+'"}').join(',')+']}');
+  if(it.status!=='pending')return;
+  if(r&&keys.includes(r.rec)){it.rec=r.rec;it.why=String(r.why||'').slice(0,240);if(Array.isArray(r.views))it.views.forEach(v=>{const m=r.views.find(x=>x&&String(x.who).toLowerCase()===v.who.toLowerCase());if(m){if(keys.includes(m.pick))v.pick=m.pick;v.note=String(m.note||'').slice(0,120)}})}
+  it.thinking=false;renderAll();
 }
-function decide(k){
-  const s=st; if(!s.gate||s.gate.thinking)return; DEC[k].f(s); s.gate=null;
-  log('founder',`Decision: ${DEC[k].t}`); send('founder','ceo','Go: '+DEC[k].t);
-  toast('Decision sent to CEO'); renderDesk(); setTimeout(nextMonth,700/speed);
-}
+function decide(it,k,auto){if(it.status!=='pending'||it.thinking&&!auto)return;DEC[k].f(st);it.status=auto?'auto':'decided';it.choice=k;it.span.w1=it.span.t1=st.clock;
+  st.outs.push({m:st.month,who:'founder',task:'Month-end decision',text:`${auto?'Autopilot chose':'You chose'}: ${DEC[k].t}${it.why?` (CEO: ${it.why})`:''}`,kind:'decision'});
+  ev('decision','founder',`${auto?'Autopilot chose':'Decision'}: ${DEC[k].t}`,'ceo');send('founder','ceo','Go: '+DEC[k].t);toast('Decision sent to the CEO');renderAll();setTimeout(nextMonth,600/speed)}
+function endGame(win){st.over=true;st.running=false;st.jobs=[];if(st.months[st.month])st.months[st.month].t1=st.clock;
+  ev('system','ceo',win?`Year one complete: ${st.cust} customers, MRR ${inr(st.mrr)}, cash ${inr(st.cash)}.`:'Out of cash. Company wound down.');
+  toast(win?'Year one complete 🎉':'Out of runway');renderAll()}
+function resetAll(){if(st)st.running=false;st=fresh();cfg=buildCfg();parts.forEach(p=>p.g.remove());parts=[];
+  Object.values(edgeEls).concat(Object.values(stkEdgeEls)).forEach(e=>{e.classList.remove('hot');e.style.stroke=''});$$('.node').forEach(n=>n.classList.remove('work','think','wait'));
+  TokenMeter.reset();renderAll();renderSetup()}
 
-/* ---------- engine ---------- */
-async function start(){
-  cfg=buildCfg(); st=fresh(); st.running=true; st.booting=true; TokenMeter.reset(); renderMeter();
-  renderPresets(); $('#go').disabled=true; $('#pause').disabled=false; $('#curve').disabled=false;
-  $('#feed').innerHTML=''; log('founder',`Launched ${cfg.name}: ${cfg.pitch}. Seed cash ${inr(st.cash)}.`);
-  if(loaded.size)log('founder','Stakeholders loaded: '+[...loaded].map(k=>SH[k].n).join(', ')+'.');
-  renderDesk();
-  if(aiOn()){
-    setPhase('CEO agent is reading your idea…'); const ceo=$('#n-ceo'); ceo.classList.add('think');
-    const p=await ask(`Startup: ${cfg.name}: ${cfg.pitch}. Market: India.
-Return JSON only: {"mission": "one sentence", "seg": "target customer segment, max 5 words", "price": monthly price in INR as an integer, "feats": [8 short feature names in build order], "pains": [4 short customer pains], "camps": [4 short marketing campaign names], "comps": [3 competitor types]}`,true,'ceo');
-    ceo.classList.remove('think');
-    if(p){
-      const arr=(x,n)=>Array.isArray(x)&&x.length>=n?x.slice(0,8).map(v=>String(v).slice(0,48)):null;
-      if(sel==='custom'){
-        if(typeof p.seg==='string')cfg.seg=p.seg.slice(0,48);
-        if(Number.isFinite(+p.price)&&+p.price>0)cfg.price=Math.round(Math.min(50000,+p.price));
-        ['feats','pains','camps','comps'].forEach(f=>{const a=arr(p[f],3);if(a)cfg[f]=a});
-        renderPresets();$('#pitch').innerHTML=`<b>${esc(cfg.name)}</b> · ${esc(cfg.pitch)} · selling to ${esc(cfg.seg)} at ₹${cfg.price}/month <span class="mode live">PLANNED BY AI</span>`;
-      }
-      if(p.mission)log('ceo','Mission: '+String(p.mission).slice(0,200));
-    }
+/* ================= loop ================= */
+let last=performance.now();
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(st&&st.running&&!st.paused){const sdt=dt*speed;st.clock+=sdt;
+    st.jobs.forEach(j=>{if(j.fin||j.awaiting||j.think||j.p>=1)return;j.p=Math.min(1,j.p+sdt/j.dur);if(j.p>=1){j.span.t1=st.clock;complete(j)}});
+    st.approvals.forEach(it=>{if(it.status!=='pending'||it.thinking)return;it.age+=sdt;
+      if(settings.auto&&it.age>=settings.autoDelay){if(it.kind==='decision')decide(it,it.rec,true);else resolveGate(it,'auto')}});
+    parts=parts.filter(p=>{p.t+=sdt/1.1;const t=Math.min(1,p.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,te=Math.max(0,e-.08);
+      p.dot.setAttribute('cx',p.a.x+(p.b.x-p.a.x)*e);p.dot.setAttribute('cy',p.a.y+(p.b.y-p.a.y)*e);p.tail.setAttribute('cx',p.a.x+(p.b.x-p.a.x)*te);p.tail.setAttribute('cy',p.a.y+(p.b.y-p.a.y)*te);
+      if(t>=1){p.g.remove();if(p.ed&&!parts.some(q=>q!==p&&q.ed===p.ed&&q.t<1)){p.ed.classList.remove('hot');p.ed.style.stroke=''}return false}return true});
+    paint();
   }
-  st.featQ=[...cfg.feats]; st.booting=false;
-  if(st.running)nextMonth();
-}
-function nextMonth(){
-  if(st.over||!st.running)return;
-  if(st.month>=12)return endGame(true);
-  st.month++; st.phase=-1; $('#monthNo').textContent=st.month; nextPhase();
-}
-function nextPhase(){
-  st.phase++;
-  if(st.phase>=phaseCount()){ if(st.cash<=0)return endGame(false); return openGate(); }
-  st.jobs=buildPhase(st.phase);
-  st.jobs.forEach(j=>{j.msgs.forEach(m=>send(...m)); if(st.nudged[j.a]){j.dur*=.7;delete st.nudged[j.a]} });
-  const n=st.jobs.length;
-  setPhase(`Month ${st.month} · step ${st.phase+1}/${phaseCount()} · ${n>1?n+' working in parallel':N(st.jobs[0].a).n+' working'}`);
-  renderAgents();
-}
-async function finishJob(j){
-  const facts=j.done();
-  if(aiOn()){j.think=true;renderAgents()} j.out=await narrate(j.a,j.task,facts);
-  j.think=false;j.fin=true;
-  if(!st.running&&!st.over)return;
-  logsOf(j.a).unshift(`M${st.month} · ${j.out}`);log(j.a,j.out);renderKpis();renderAgents();
-  if(st.jobs.length&&st.jobs.every(x=>x.fin)){const was=st.jobs;setTimeout(()=>{if(st.running&&!st.over&&st.jobs===was){st.jobs=[];nextPhase()}},350/speed)}
-}
-function endGame(win){
-  st.over=true; st.running=false; st.jobs=[]; $('#pause').disabled=true; $('#curve').disabled=true;
-  setPhase(win?'Year one complete':'Out of cash');
-  log('ceo',win?`Year one done: ${st.cust} customers, MRR ${inr(st.mrr)}, cash ${inr(st.cash)}.`:'We ran out of cash. Company wound down.');
-  $('#desk').innerHTML=`<span class="lbl">Founder's desk</span><h2>${win?'Year one complete 🎉':'Out of runway'}</h2>
-   <p>${esc(cfg.name)} finished with <b>${st.cust}</b> customers, MRR <b>${inr(st.mrr)}</b> and <b>${inr(st.cash)}</b> in the bank after ${st.month} months.</p>
-   <button class="btn pri" id="again">Run another company</button>`;
-  $('#again').onclick=resetAll;
-  renderAgents(); renderKpis();
-}
-function resetAll(){
-  if(st)st.running=false;
-  st=fresh(); parts.forEach(p=>p.g.remove()); parts=[];
-  $('#go').disabled=false;$('#pause').disabled=true;$('#curve').disabled=true;$('#pause').textContent='Pause';
-  $('#monthNo').textContent='0'; setPhase('Waiting for founder');
-  $('#feed').innerHTML='<li><time>--</time><span style="color:var(--mute)">Nothing yet. Launch the company to start the agents.</span></li>';
-  Object.values(edgeEls).concat(Object.values(stkEdgeEls)).forEach(e=>{e.classList.remove('hot');e.style.stroke=''});
-  document.querySelectorAll('.node').forEach(n=>n.classList.remove('work','think'));
-  cfg=buildCfg(); renderAgents(); renderKpis(); renderPresets(); renderDesk(); TokenMeter.reset(); renderMeter();
-}
+  if(dirty&&view==='timeline'&&(!st.running||now-tlLast>700)){tlLast=now;renderTimeline()}
+  requestAnimationFrame(loop)}
+let tlLast=0;
 
-let last=performance.now(), gateAcc=0;
-function loop(now){
-  const dt=Math.min(.1,(now-last)/1000); last=now;
-  if(st&&st.running&&!st.paused){
-    const sdt=dt*speed;
-    if(st.gate){ if($('#auto').checked&&!st.gate.thinking){gateAcc+=sdt; if(gateAcc>=1){gateAcc=0;st.gate.left--; const cd=$('#cd'); if(cd)cd.textContent=`Autopilot: CEO decides in ${st.gate.left}s`; if(st.gate.left<=0)decide(st.gate.rec)}} }
-    else if(st.jobs.length){
-      st.jobs.forEach(j=>{ if(j.p>=1)return; j.p=Math.min(1,j.p+sdt/j.dur); if(j.p>=1)finishJob(j) });
-      paintProgress();
-    }
-    parts=parts.filter(p=>{p.t+=sdt/1.1; const t=Math.min(1,p.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,te=Math.max(0,e-.08);
-      p.dot.setAttribute('cx',p.a.x+(p.b.x-p.a.x)*e);p.dot.setAttribute('cy',p.a.y+(p.b.y-p.a.y)*e);
-      p.tail.setAttribute('cx',p.a.x+(p.b.x-p.a.x)*te);p.tail.setAttribute('cy',p.a.y+(p.b.y-p.a.y)*te);
-      if(t>=1){p.g.remove(); if(p.ed&&!parts.some(q=>q!==p&&q.ed===p.ed&&q.t<1)){p.ed.classList.remove('hot');p.ed.style.stroke=''} return false} return true});
-  }
-  requestAnimationFrame(loop);
-}
+/* ================= navigation ================= */
+let view='setup';
+function go(v,sub){view=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}
+  if(sub)setSub(sub);if(v==='timeline')renderTimeline();if(v==='reports')renderReports();if(v==='approvals')renderApprovals();window.scrollTo({top:0})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go,b.dataset.sub)}});
+window.addEventListener('resize',()=>{if(view==='timeline')renderTimeline()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['setup','live','approvals','timeline','reports'].includes(h)&&h!==view)go(h)});
 
-/* ---------- rendering ---------- */
-function setPhase(t){$('#phase').textContent=t}
-function jobOf(a){return st&&st.jobs.find(j=>j.a===a)}
-function makeCard(k,box){
-  const a=N(k),isS=!!SH[k];const b=document.createElement('button');b.className='card ag'+(isS?' sk':'');b.id='ag-'+k;b.style.setProperty('--c',`var(--${col(k)})`);
-  b.innerHTML=`<div class="ag-h"><div class="av"></div><div><b></b><small></small></div><span class="st">Idle</span></div><div class="task"></div><div class="pb"><i></i></div><div class="out"></div>`;
-  b.querySelector('.av').textContent=a.s;b.querySelector('b').textContent=isS?a.n:a.n+' agent';b.querySelector('small').textContent=a.role;
-  b.onclick=()=>openSheet(k);box.appendChild(b);
+/* ================= setup wizard ================= */
+let step=0;
+function renderSetup(){
+  const running=st&&(st.running||st.over)&&st.month>0;
+  $('#runNote').hidden=!running;if(running)$('#runName').textContent=cfg.name;
+  $$('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.pane===step));
+  $$('#steps button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.step===step?'step':'false');b.classList.toggle('done',+b.dataset.step<step)});
+  $('#back').style.visibility=step?'visible':'hidden';
+  $('#next').textContent=step<3?'Next':running?'Back to Live':'▶ Launch company';
+  // ideas
+  const box=$('#ideas');box.innerHTML='';
+  [...Object.entries(PRESETS),['custom',{name:'Your real idea',pitch:'Type your own startup and pitch'}]].forEach(([k,p])=>{
+    const b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',settings.idea===k);b.disabled=running;
+    b.innerHTML=`<b>${esc(p.name)}</b><span>${esc(p.pitch)}${p.price?` · ₹${p.price}/mo · sample`:''}</span>`;
+    b.onclick=()=>{settings.idea=k;saveSettings();renderSetup()};box.appendChild(b)});
+  $('#customIdea').hidden=settings.idea!=='custom';['#cName','#cPitch','#nCash','#nPrice','#nTeam','#nAd','#nCust','#nDev'].forEach(i=>$(i).disabled=running);
+  // stakeholders
+  const sb=$('#stkOpts');sb.innerHTML='';
+  Object.keys(SH).forEach(k=>{const s=SH[k];const b=document.createElement('button');b.className='opt stk';b.setAttribute('aria-pressed',loaded.has(k));
+    b.innerHTML=`<b>${esc(s.n)}</b><span>${esc(s.role)}. Reviews ${s.watch.map(w=>AG[w].n).join(', ')}.</span>`;
+    b.onclick=()=>{loaded.has(k)?unloadStk(k):loadStk(k)};sb.appendChild(b)});
+  // gates
+  const gb=$('#gateOpts');gb.innerHTML='';
+  Object.entries(GATES).forEach(([k,g])=>{const d=document.createElement('div');d.className='sw';
+    d.innerHTML=`<div class="av" style="background:var(--${g.who})">${AG[g.who].s}</div><div class="t"><b>${g.n}</b><span>${g.d}</span></div><input type="checkbox" class="tg" aria-label="${g.n} gate" ${settings.gates[k]?'checked':''} ${g.fixed?'disabled':''}>`;
+    d.querySelector('input').onchange=e=>{settings.gates[k]=e.target.checked;saveSettings();toast(`${g.n} gate ${e.target.checked?'on':'off'}`)};gb.appendChild(d)});
+  $('#auto').checked=settings.auto;$('#autoDelay').value=String(settings.autoDelay);
+  renderEngine();
 }
-function renderAgents(){
-  const box=$('#agents'); if(!box.children.length)DEPTS.forEach(d=>makeCard(d,box));
-  const sb=$('#stks'); const ids=[...loaded];
-  if(sb.dataset.ids!==ids.join()){sb.innerHTML='';ids.forEach(k=>makeCard(k,sb));sb.dataset.ids=ids.join()}
-  $('#stkSec').hidden=!ids.length;
-  [...DEPTS,...ids].forEach(k=>{const c=$('#ag-'+k);if(!c)return;const j=jobOf(k),lg=st&&st.logs[k]&&st.logs[k][0];
-    const s=c.querySelector('.st'), working=j&&j.p<1, thinking=j&&j.think;
-    s.className='st'+(thinking?' think':working?' work':lg?' done':'');
-    s.textContent=thinking?'Thinking':working?'Working':lg?'Done':'Idle';
-    c.querySelector('.task').textContent=j?(j.fin?'Handed off':j.task):(lg?'Waiting for next hand-off':'—');
-    c.querySelector('.out').textContent=lg?lg.replace(/^M\d+ · /,''):(SH[k]?'Will review '+SH[k].watch.map(w=>AG[w].n).join(', ')+' each month.':'Waiting for the first brief.');
-    c.querySelector('.pb i').style.width=(j?j.p*100:0)+'%';});
-  paintProgress();
+function renderProv(){const P=PROV[settings.provider];
+  $('#provChips').innerHTML=Object.entries(PROV).map(([k,v])=>`<button class="chip" data-p="${k}" aria-pressed="${k===settings.provider}">${v.n}</button>`).join('');
+  $$('#provChips .chip').forEach(b=>b.onclick=()=>{settings.provider=b.dataset.p;saveSettings();$('#testOut').hidden=true;renderProv();renderTop()});
+  $('#provNote').innerHTML=`${esc(P.note)}<br>Get a key: <a href="${P.url}" target="_blank" rel="noopener" style="color:var(--research)">${esc(P.get)}</a>`;
+  $('#apiKeyL').textContent=P.n+' API key';$('#apiKey').placeholder=P.ph;$('#apiKey').value=curKey();$('#model').value=curModel();
+  $('#modelList').innerHTML=(P._loaded||P.sug).map(m=>`<option value="${esc(m)}">`).join('')}
+function renderEngine(){
+  const eb=$('#engOpts');if(!eb)return;eb.innerHTML='';
+  const opts=[['sim','Simulation only','Free and instant. Agents write templated text from the numbers.',true],
+    ['claude','Claude, built in','No key needed. Works when the app is opened inside Claude.',!!AI],
+    ['key','Bring your own key','Anthropic, OpenAI, Gemini or OpenRouter. For the version you host. Exact token counts.',!inArtifact]];
+  opts.forEach(([k,t,d,ok])=>{const b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',settings.engine===k);b.disabled=!ok;
+    b.innerHTML=`<b>${t}</b><span>${d}${ok?'':k==='claude'?' Not available in this copy.':' Inside Claude, use the built-in option instead (outside sites are blocked here).'}</span>`;
+    b.onclick=()=>{settings.engine=k;saveSettings();renderEngine();renderTop();renderUsage()};eb.appendChild(b)});
+  if(settings.engine==='claude'&&!AI&&!inArtifact)settings.engine='sim';
+  $('#keyBox').hidden=settings.engine!=='key';renderProv();$('#remember').checked=settings.remember;
+  renderTop();
 }
-function paintProgress(){
-  [...DEPTS,...loaded].forEach(k=>{const j=jobOf(k),a=N(k),n=$('#n-'+k);if(!n||!a.pr)return;
-    const w=j&&j.p<1,t=j&&j.think;n.classList.toggle('work',!!w);n.classList.toggle('think',!!t);
-    a.pr.setAttribute('stroke-dashoffset',(a.C*(1-(w?j.p:0))).toFixed(1));
-    const c=$('#ag-'+k); if(c&&j)c.querySelector('.pb i').style.width=j.p*100+'%';});
+$('#steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;renderSetup()}};
+$('#back').onclick=()=>{if(step>0){step--;renderSetup()}};
+$('#next').onclick=()=>{if(step<3){step++;renderSetup();return}
+  if(st.month>0&&(st.running||st.over)){go('live');return}
+  if(settings.idea==='custom'&&!$('#cPitch').value.trim()){step=0;renderSetup();$('#cPitch').focus();return toast('Add a one-line pitch for your idea')}
+  if(settings.engine==='key'&&!curKey()){return toast('Paste your '+PROV[settings.provider].n+' key, or pick another engine')}
+  launch()};
+$('#resetBtn').onclick=()=>{resetAll();step=0;renderSetup();toast('Company reset')};
+$('#auto').onchange=e=>{settings.auto=e.target.checked;saveSettings();renderApprovals()};
+$('#autoDelay').onchange=e=>{settings.autoDelay=+e.target.value;saveSettings()};
+$('#apiKey').oninput=e=>{settings.keys=settings.keys||{};settings.keys[settings.provider]=e.target.value.trim();saveSettings();renderTop()};
+$('#model').onchange=e=>{settings.models=settings.models||{};settings.models[settings.provider]=e.target.value.trim()||PROV[settings.provider].def;saveSettings()};
+$('#loadModels').onclick=async()=>{if(settings.provider!=='openrouter'&&!curKey())return toast('Paste your key first');const b=$('#loadModels');b.disabled=true;b.textContent='Loading…';
+  try{const L=await listModels();PROV[settings.provider]._loaded=L.slice(0,400);renderProv();toast(L.length+' models loaded; tap the Model box to pick')}
+  catch(e){toast('Could not load models ('+(e.message||'error')+'). Check the key.')}b.disabled=false;b.textContent='Load my models'};
+$('#testKey').onclick=async()=>{if(!curKey())return toast('Paste your key first');const o=$('#testOut'),b=$('#testKey');o.hidden=false;o.className='note';o.textContent='Testing '+curModel()+'…';b.disabled=true;const t0=performance.now();
+  try{const r=await byok('Reply with exactly: OK',20);const ms=Math.round(performance.now()-t0);o.className='note';
+    o.textContent=`✓ Works. ${PROV[settings.provider].n} · ${curModel()} replied "${(r.text||'').slice(0,40)}" in ${ms} ms${r.exact?` · ${r.exact.inT} in / ${r.exact.outT} out tokens`:''}.`}
+  catch(e){o.className='note warn';o.textContent=e.code==='bad_key'?'✗ The key was rejected. Check it was copied fully.':e.code==='bad_model'?'✗ That model name was not found. Tap Load my models and pick one.':e.code==='rate_limited'?'✗ Rate limited or out of credit. Check billing with the provider.':e.message==='Failed to fetch'?'✗ The browser could not reach the provider (blocked or offline). Try OpenRouter.':'✗ '+(e.message||'Error')}
+  b.disabled=false};
+$('#remember').onchange=e=>{settings.remember=e.target.checked;saveSettings()};
+function loadStk(k){loaded.add(k);saveSettings();buildStk();renderSetup();renderAgents();if(st.running)ev('system',k,`Joined as a stakeholder; reviews ${SH[k].watch.map(w=>AG[w].n).join(', ')}.`)}
+function unloadStk(k){loaded.delete(k);if(k==='custom')delete SH.custom;saveSettings();buildStk();renderSetup();renderAgents()}
+$('#sAdd').onclick=()=>{const n=$('#sName').value.trim(),c=$('#sCare').value.trim();if(!n)return toast('Give the stakeholder a name');
+  SH.custom={n,role:c?'Cares about '+c:'Outside stakeholder',care:c,s:n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'STK',x:40,y:222,watch:['ceo'],phase:5,dur:3,src:'ceo',lbl:'Month summary',prefers:()=>recommend()};
+  $('#sName').value='';$('#sCare').value='';$('#stkCustomBox').open=false;loadStk('custom')};
+[['#lBudget','budget'],['#lBudget2','budget'],['#lShare','share'],['#lRpm','rpm'],['#lOut','maxOut'],['#lIn','rateIn'],['#lOutR','rateOut']].forEach(([id,k])=>{$(id).onchange=()=>{const v=+$(id).value;if(Number.isFinite(v)&&v>=0){TokenMeter.cfg[k]=v;if(k==='budget'){$('#lBudget').value=$('#lBudget2').value=String(v)}renderUsage();toast('Limit updated')}}});
+
+/* ================= rendering: top & live ================= */
+function renderTop(){
+  const s=st,pend=s?s.approvals.filter(a=>a.status==='pending').length:0;
+  $('#appTitle').textContent=s&&s.month?cfg.name:'AI Startup in a Box';
+  $('#appSub').textContent=!s||!s.month?'Set up your company to begin':s.over?(s.month>=12&&s.cash>0?'Year one complete':'Out of runway'):`Month ${s.month} of 12 · ${s.paused?'Paused':pend?pend+' waiting for you':'Running'}`;
+  const p=$('#engPill');p.textContent=engLabel();p.className='pill'+(aiOn()?' live':'');
+  $('#play').disabled=!(s&&s.running);$('#playIco').innerHTML=s&&s.paused?'<path d="M7 5l12 7-12 7z"/>':'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+  const bd=$('#apBadge');bd.hidden=!pend;bd.textContent=pend;
 }
-function spark(arr,c){
-  if(arr.length<2)return '<svg viewBox="0 0 100 26" aria-hidden="true"></svg>';
-  const mn=Math.min(...arr),mx=Math.max(...arr),rg=mx-mn||1;
-  const pts=arr.map((v,i)=>`${(i/(arr.length-1)*98+1).toFixed(1)},${(24-(v-mn)/rg*21).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${c})" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+function renderLive(){
+  const s=st,started=s.month>0;$('#liveEmpty').hidden=started;$('#liveBody').hidden=!started;if(!started)return;
+  const pend=s.approvals.filter(a=>a.status==='pending');
+  $('#apBanner').hidden=!pend.length;if(pend.length){$('#apBT').textContent=pend.length===1?'1 approval waiting':pend.length+' approvals waiting';$('#apBS').textContent=pend.map(p=>p.title).join(' · ')}
+  $('#mLbl').textContent=s.over?'Finished':`Month ${s.month} of 12`;
+  $('#progM').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i+1<s.month||s.over?'d':i+1===s.month?'c':''}"></i>`).join('');
+  $('#stepRow').innerHTML=STEP_NAMES.map((n,i)=>`<span class="${i<s.phase?'d':i===s.phase?'c':''}">${i+1} ${n}</span>`).join('')+`<span class="${s.phase>=6?'c':''}">✓ Decision</span>`;
+  const working=s.jobs.filter(j=>!j.fin).map(j=>nm(j.a));
+  $('#nowTxt').innerHTML=s.over?`<b>${esc(cfg.name)}</b> finished with ${s.cust} customers, MRR ${inr(s.mrr)} and ${inr(s.cash)} in the bank. <button class="btn sm" data-go="reports" style="margin-top:8px">See reports</button>`
+    :pend.length?`<span style="color:var(--acc)">Waiting for you:</span> ${esc(pend.map(p=>p.title).join(', '))}`
+    :working.length?`Working now: ${esc(working.join(', '))}`:'Handing off…';
+  renderKpis();renderAgents();renderMini();
 }
-function renderKpis(){
-  const s=st, rw=s.runway;
-  const K=[
-    ['Cash in bank',inr(s.cash),s.cash<1e6,spark(s.hist.cash,'finance'),'Seed ₹50 L'],
-    ['MRR',inr(s.mrr),false,spark(s.hist.mrr,'sales'),s.cust?inr(Math.round(s.mrr/s.cust))+' per customer':'no revenue yet'],
-    ['Customers',s.cust,false,spark(s.hist.cust,'marketing'),s.newDeals?`+${s.newDeals} this month`:'—'],
-    ['Runway',rw===null?'—':rw===Infinity?'Profitable':rw.toFixed(1)+' mo',rw!==null&&rw<6,'',`burn ${s.burn?inr(s.burn)+'/mo':'—'}`],
-    ['Features shipped',s.feats,false,'',`${s.devN} developer${s.devN>1?'s':''}`],
-    ['Leads this month',s.leads,false,'',`reach ${s.reach.toLocaleString('en-IN')}`]
-  ];
-  $('#kpis').innerHTML=K.map(([l,v,b,sp,d])=>`<div class="card k"><span class="lbl">${l}</span><div class="v${b?' bad':''}">${v}</div>${sp}<div class="d">${d}</div></div>`).join('');
-}
-function renderDesk(){
-  const s=st,d=$('#desk');
-  if(s.gate){
-    const g=s.gate;
-    if(g.thinking){d.innerHTML=`<span class="lbl">Founder's desk · Month ${s.month} review</span><h2>CEO is weighing the options…</h2><p>${loaded.size?'Collecting stakeholder views too.':'Reading the team’s reports.'}</p>`;return}
-    const votes=k=>g.views.filter(v=>v.pick===k).map(v=>v.who);
-    d.innerHTML=`<span class="lbl">Founder's desk · Month ${s.month} review</span><h2>CEO: “Where do we push next month?”</h2>
-     <p>${s.cust} customers, MRR ${inr(s.mrr)}, runway ${s.runway===Infinity?'profitable':s.runway.toFixed(1)+' months'}.</p>
-     ${g.why?`<div class="why">${esc(g.why)}</div>`:''}
-     <div class="opts">${g.keys.map(k=>{const v=votes(k);return `<button class="opt${k===g.rec?' rec':''}" data-k="${k}"><b>${DEC[k].t}</b><span>${DEC[k].d}</span>${v.length?`<span class="vt">Backed by: ${v.map(esc).join(', ')}</span>`:''}</button>`}).join('')}</div>
-     ${g.views.some(v=>v.note)?`<ul class="views">${g.views.filter(v=>v.note).map(v=>`<li><b>${esc(v.who)}:</b> ${esc(v.note)}</li>`).join('')}</ul>`:''}
-     <div class="cd" id="cd">${$('#auto').checked?`Autopilot: CEO decides in ${g.left}s`:'Turn on Autopilot to let the CEO decide for you.'}</div>`;
-    d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>decide(b.dataset.k));
-  } else if(s.running){
-    d.innerHTML=`<span class="lbl">Founder's desk</span><h2></h2>
-     <p>Agents are working through Month ${s.month||1}. Tap any agent to nudge it or ask for status; tap a stakeholder for their view. At month-end the CEO brings you a decision${loaded.size?', with stakeholder votes':''}.</p>`;
-    d.querySelector('h2').textContent=cfg.name+' is running.';
-  } else if(!s.over){
-    d.innerHTML=`<span class="lbl">Founder's desk</span><h2>You're the founder.</h2><p>Pick a startup (or type your real idea), load any stakeholders, and launch. The CEO plans each month, the other five agents work in parallel and hand work to each other, stakeholders review and push back, and at month-end you make the call.</p>`;
-  }
-}
-function renderMeter(){
-  const M=TokenMeter,B=M.cfg.budget,u=M.used(),p=Math.min(1,u/B),z=M.zone(),fmt=n=>Math.round(n).toLocaleString('en-IN');
-  $('#mUsed').innerHTML=`${fmt(u)} <small>/ ${fmt(B)} tokens · ${Math.round(p*100)}%</small>`;
-  const bar=$('#mBar');bar.style.width=(p*100)+'%';bar.style.background=`var(--${z==='normal'?'research':z==='economy'?'ceo':'bad'})`;
+function renderAll(){if(!st)return;renderTop();renderLive();renderApprovals();markDirty();if(view==='reports')renderReports()}
+function makeCard(k,box){const a=N(k),isS=!!SH[k],b=document.createElement('button');b.className='card ag'+(isS?' sk':'');b.id='ag-'+k;b.style.setProperty('--c',`var(--${col(k)})`);
+  b.innerHTML='<div class="agh"><div class="av"></div><div style="min-width:0"><b></b><small></small></div><span class="st">Idle</span></div><div class="task"></div><div class="pb"><i></i></div><div class="out"></div>';
+  b.querySelector('.av').textContent=a.s;b.querySelector('b').textContent=isS?a.n:a.n+' agent';b.querySelector('small').textContent=a.role;b.onclick=()=>openSheet(k);box.appendChild(b)}
+const jobOf=k=>st&&st.jobs.find(j=>j.a===k&&!j.fin)||st&&st.jobs.find(j=>j.a===k);
+function renderAgents(){const box=$('#agents');if(!box.children.length)DEPTS.forEach(d=>makeCard(d,box));
+  const sb=$('#stks'),ids=[...loaded];if(sb.dataset.ids!==ids.join()){sb.innerHTML='';ids.forEach(k=>makeCard(k,sb));sb.dataset.ids=ids.join()}$('#stkSecH').hidden=!ids.length;
+  [...DEPTS,...ids].forEach(k=>{const c=$('#ag-'+k);if(!c)return;const j=jobOf(k),lo=lastOut(k),stt=c.querySelector('.st');
+    const state=!j?(lo?'done':'idle'):j.fin?'done':j.awaiting?'wait':j.think?'think':'work';
+    stt.className='st '+state;stt.textContent={idle:'Idle',done:'Done',wait:'Needs you',think:'Thinking',work:'Working'}[state];
+    c.querySelector('.task').textContent=j&&!j.fin?(j.awaiting?'Waiting for your approval':j.task):(lo?'Waiting for next hand-off':'—');
+    c.querySelector('.out').textContent=lo||(SH[k]?'Reviews '+SH[k].watch.map(w=>AG[w].n).join(', ')+' each month.':'Waiting for the first brief.');
+    c.querySelector('.pb i').style.width=(j&&!j.fin?j.p*100:0)+'%'});paint()}
+function paint(){if(!st)return;[...DEPTS,...loaded].forEach(k=>{const j=jobOf(k),a=N(k),n=document.getElementById('n-'+k);if(!n||!a.pr)return;
+  const act=j&&!j.fin;n.classList.toggle('work',!!(act&&!j.awaiting&&!j.think));n.classList.toggle('think',!!(act&&j.think));n.classList.toggle('wait',!!(act&&j.awaiting));
+  a.pr.setAttribute('stroke-dashoffset',(a.C*(1-(act?j.p:0))).toFixed(1));const c=document.getElementById('ag-'+k);if(c&&act)c.querySelector('.pb i').style.width=j.p*100+'%'});
+  const cl=$('#clockLbl');if(cl&&st.month)cl.textContent=`company time ${st.clock.toFixed(0)}s`}
+function spark(arr,c){if(arr.length<2)return '<svg viewBox="0 0 100 22" aria-hidden="true"></svg>';const mn=Math.min(...arr),mx=Math.max(...arr),rg=mx-mn||1;
+  return `<svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${arr.map((v,i)=>`${(i/(arr.length-1)*98+1).toFixed(1)},${(20-(v-mn)/rg*18).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--${c})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function renderKpis(){const s=st,rw=s.runway;
+  $('#kpis').innerHTML=[['Cash',inr(s.cash),s.cash<1e6,spark(s.hist.cash,'finance'),'in the bank'],['MRR',inr(s.mrr),0,spark(s.hist.mrr,'sales'),s.cust?inr(Math.round(s.mrr/s.cust))+'/customer':'no revenue yet'],['Customers',fmt(s.cust),0,spark(s.hist.cust,'marketing'),s.newDeals?`+${s.newDeals} last month`:(s.target?'target '+s.target:'—')],
+    ['Runway',rw===null?'—':rw===Infinity?'Profitable':rw.toFixed(1)+' mo',rw!==null&&rw<6,'',s.burn?'burn '+inr(s.burn)+'/mo':'—'],['Features',s.feats,0,'',`${s.devN} developer${s.devN>1?'s':''}`],['Leads',fmt(s.leads),0,'',`reach ${fmt(s.reach)}`]]
+   .map(([l,v,b,sp,d])=>`<div class="card k"><span class="lbl">${l}</span><div class="v${b?' bad':''}">${v}</div>${sp}<div class="d">${d}</div></div>`).join('')}
+function renderActs(){const L=$('#acts');if(!L||!st)return;const E=st.events.filter(e=>e.type!=='handoff').slice(-6).reverse();
+  L.innerHTML=E.map(e=>`<li><time>M${e.m}</time><span><span class="who" style="color:var(--${col(e.who)})">${esc(nm(e.who))}</span> ${esc(e.text)}</span></li>`).join('')||'<li style="display:block;color:var(--mute)">Nothing yet.</li>'}
+function renderMini(){const M=TokenMeter,p=Math.min(1,M.used()/M.cfg.budget),z=M.zone();$('#miniBar').style.width=p*100+'%';$('#miniBar').style.background=`var(--${z==='normal'?'research':z==='economy'?'ceo':'bad'})`;
+  $('#miniZone').textContent=(aiOn()?'':'PROJECTED · ')+z.toUpperCase();$('#miniTxt').textContent=`${fmt(M.used())} / ${fmt(M.cfg.budget)} tokens${aiOn()?'':' (if Live AI were on)'}`}
+
+/* ================= approvals ================= */
+function renderApprovals(){if(!st)return;renderTop();const box=$('#apList');const keep={};$$('#apList .ap').forEach(c=>{const f=c.querySelector('.fb');if(f&&f.value)keep[c.dataset.id]=f.value});const foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.ap');const focId=foc&&document.activeElement.classList.contains('fb')?foc.dataset.id:null;const P=st.approvals.filter(a=>a.status==='pending');
+  if(!P.length){box.innerHTML=`<div class="card emp">${st.month?'Nothing waiting. Agents will stop here when they reach one of your gates.':'Launch your company and approvals will appear here.'}<br><button class="btn sm" data-go="setup" data-step="2" style="margin-top:12px" onclick="step=2;renderSetup()">Change gates</button></div>`}
+  else{box.innerHTML='';P.forEach(it=>{const c=document.createElement('section');c.className='card ap';c.dataset.id=it.id;c.style.setProperty('--c',`var(--${col(it.who)})`);
+    const left=Math.max(0,Math.ceil(settings.autoDelay-it.age));
+    if(it.kind==='decision'){
+      const votes=k=>it.views.filter(v=>v.pick===k).map(v=>v.who);
+      c.innerHTML=`<div class="h"><div class="av" style="background:var(--ceo)">CEO</div><div><b>${esc(it.title)}</b><small>Where should the company push next month?</small></div></div>
+        <div style="font-size:13px;color:var(--mute)">${st.cust} customers (target ${st.target}) · MRR ${inr(st.mrr)} · runway ${st.runway===Infinity?'profitable':st.runway.toFixed(1)+' months'}</div>
+        ${it.thinking?'<div class="prop">CEO is weighing the options and collecting stakeholder views…</div>':''}${it.why?`<div class="why">${esc(it.why)}</div>`:''}
+        <div style="display:grid;gap:8px">${it.keys.map(k=>{const v=votes(k);return `<button class="dopt${k===it.rec?' rec':''}" data-k="${k}"><b>${DEC[k].t}</b><span>${DEC[k].d}</span>${v.length?`<span class="vt">Backed by ${esc(v.join(', '))}</span>`:''}</button>`}).join('')}</div>
+        ${it.views.some(v=>v.note)?`<ul class="views">${it.views.filter(v=>v.note).map(v=>`<li><b>${esc(v.who)}:</b> ${esc(v.note)}</li>`).join('')}</ul>`:''}
+        ${settings.auto&&!it.thinking?`<div class="cd">Autopilot picks the CEO's choice in ${left}s</div>`:''}`;
+      c.querySelectorAll('.dopt').forEach(b=>b.onclick=()=>decide(it,b.dataset.k))
+    }else{
+      const j=it.job;
+      c.innerHTML=`<div class="h"><div class="av" style="background:var(--${col(it.who)})">${N(it.who).s}</div><div><b>${esc(it.title)}</b><small>${esc(nm(it.who))} agent · Month ${it.m}</small></div></div>
+        <div class="prop"></div>
+        <input class="fb" maxlength="160" placeholder="Optional note for the agent if you ask for changes">
+        <div class="acts2"><button class="btn sm pri" data-a="ok">✓ Approve</button>${j.revise.map((o,i)=>`<button class="btn sm" data-r="${i}">${o.final?'':'↺ '}${esc(o.label)}</button>`).join('')}</div>
+        ${settings.auto?`<div class="cd">Autopilot approves in ${left}s</div>`:''}`;
+      c.querySelector('.prop').textContent=it.text;
+      const fbi=c.querySelector('.fb');if(keep[it.id])fbi.value=keep[it.id];if(focId==String(it.id))setTimeout(()=>{fbi.focus();fbi.setSelectionRange(fbi.value.length,fbi.value.length)});
+      c.querySelector('[data-a=ok]').onclick=()=>resolveGate(it,'approve');
+      c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>resolveGate(it,'revise',j.revise[+b.dataset.r],c.querySelector('.fb').value.trim()))}
+    box.appendChild(c)})}
+  const H=st.approvals.filter(a=>a.status!=='pending').slice().reverse();
+  $('#apHist').innerHTML=H.length?H.map(it=>`<li><span class="who" style="color:var(--${col(it.who)})">M${it.m}</span><span>${esc(it.title)}${it.kind==='decision'&&it.choice?` → ${esc(DEC[it.choice].t)}`:''}${it.note?`<br><span style="color:var(--mute);font-size:12px">${esc(it.note)}</span>`:''}<br><span style="color:var(--dim);font:500 11px var(--mono)">waited ${((it.resolvedAt||it.span&&it.span.w1||it.t)-it.t).toFixed(1)}s</span></span><span class="tag ${it.status}">${it.status==='auto'?'autopilot':it.status}</span></li>`).join(''):'<li style="display:block;color:var(--mute)">Nothing decided yet.</li>'}
+setInterval(()=>{if(view==='approvals'&&settings.auto&&st&&st.running&&!st.paused)$$('.ap .cd').forEach((d,i)=>{const P=st.approvals.filter(a=>a.status==='pending')[i];if(P&&!P.thinking)d.textContent=(P.kind==='decision'?'Autopilot picks the CEO\'s choice in ':'Autopilot approves in ')+Math.max(0,Math.ceil(settings.autoDelay-P.age))+'s'})},500);
+
+/* ================= timeline ================= */
+let tlMonth=0,tlWho='all';
+function renderTimeline(){if(!st)return;dirty=false;
+  const months=Object.keys(st.months).map(Number);if(!months.length){$('#tlMonths').innerHTML='';$('#swim').innerHTML='<text x="350" y="100" text-anchor="middle" fill="#8C94AB" font-family="Inter" font-size="13">The timeline fills in once the company is running.</text>';$('#evList').innerHTML='';$('#tlWho').innerHTML='';return}
+  if(!tlMonth||!st.months[tlMonth])tlMonth=st.month;
+  $('#tlMonths').innerHTML=months.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===tlMonth}">Month ${m}</button>`).join('');
+  $$('#tlMonths .chip').forEach(b=>b.onclick=()=>{tlMonth=+b.dataset.m;renderTimeline()});
+  const M=st.months[tlMonth],t0=M.t0,t1=M.t1||st.clock,span=Math.max(5,t1-t0);
+  const rows=['founder',...DEPTS,...new Set(st.spans.filter(s=>s.m===tlMonth&&SH[s.who]).map(s=>s.who))];
+  const W=Math.max(340,Math.round(($('.swim').clientWidth||700)-28)),L=W<500?70:92,top=22,rh=26,H=top+rows.length*rh+16,x=t=>L+(t-t0)/span*(W-L-12);
+  let g=`<defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="rgba(255,182,92,.15)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFB65C" stroke-width="2"/></pattern></defs>`;
+  const tk=W<500?3:5;for(let i=0;i<=tk;i++){const tt=t0+span*i/tk,xx=x(tt);g+=`<line x1="${xx}" x2="${xx}" y1="${top-6}" y2="${H-14}" stroke="rgba(255,255,255,.06)"/><text x="${xx}" y="${top-10}" fill="#5D6580" font-size="9" font-family="IBM Plex Mono" text-anchor="middle">+${(tt-t0).toFixed(0)}s</text>`}
+  rows.forEach((w,i)=>{const y=top+i*rh;g+=`<text x="${L-8}" y="${y+16}" fill="var(--${col(w)})" font-size="10.5" font-family="IBM Plex Mono" text-anchor="end">${esc(nm(w).slice(0,L<80?9:11))}</text><line x1="${L}" x2="${W-10}" y1="${y+rh-1}" y2="${y+rh-1}" stroke="rgba(255,255,255,.04)"/>`;
+    st.spans.filter(s=>s.m===tlMonth&&s.who===w).forEach(s=>{const a=x(s.t0),b=x(s.t1||(s.w0==null?st.clock:s.w0));const c=`var(--${col(w)})`;
+      if(w!=='founder')g+=`<rect x="${a}" y="${y+5}" width="${Math.max(2,b-a)}" height="${rh-10}" rx="4" fill="${c}" opacity="${s.rev?.6:.85}"><title>${esc(s.task)}: ${(Math.max(0,(s.t1||st.clock)-s.t0)).toFixed(1)}s</title></rect>`;
+      if(s.w0!=null){const wa=x(s.w0),wb=x(s.w1||st.clock);g+=`<rect x="${wa}" y="${y+5}" width="${Math.max(2,wb-wa)}" height="${rh-10}" rx="4" fill="url(#hatch)" stroke="#FFB65C" stroke-width="1"><title>Waiting for approval: ${((s.w1||st.clock)-s.w0).toFixed(1)}s</title></rect>`;if(s.w1)g+=`<path d="M${wb} ${y+6} l6 7 -6 7 -6 -7z" fill="#4ADE80"/>`}})});
+  $('#swim').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#swim').innerHTML=g;
+  const whoSet=['all','founder',...DEPTS,...new Set(st.events.map(e=>e.who).filter(w=>SH[w]))];
+  $('#tlWho').innerHTML=whoSet.map(w=>`<button class="chip" data-w="${w}" aria-pressed="${w===tlWho}">${w==='all'?'Everyone':esc(nm(w))}</button>`).join('');
+  $$('#tlWho .chip').forEach(b=>b.onclick=()=>{tlWho=b.dataset.w;renderTimeline()});
+  const E=st.events.filter(e=>tlWho==='all'||e.who===tlWho||e.to===tlWho);let h='',cm=-1;
+  E.slice().reverse().slice(0,400).forEach(e=>{if(e.m!==cm){cm=e.m;h+=`<li class="mh" style="display:block">${cm?'Month '+cm:'Setup'}</li>`}
+    h+=`<li><time>+${e.tm.toFixed(1)}s<br>${e.t.toFixed(0)}s</time><span><span class="who" style="color:var(--${col(e.who)})">${esc(nm(e.who))}</span>${e.to?` → <span class="who" style="color:var(--${col(e.to)})">${esc(nm(e.to))}</span>`:''}<span class="ty">${e.type}</span><br>${esc(e.text)}</span></li>`});
+  $('#evList').innerHTML=h||'<li style="display:block;color:var(--mute)">No events for this filter.</li>'}
+
+/* ================= reports & export ================= */
+function setSub(sub){$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===sub));$('#sub-outputs').hidden=sub!=='outputs';$('#sub-usage').hidden=sub!=='usage';if(sub==='usage')renderUsage()}
+$$('.seg button').forEach(b=>b.onclick=()=>setSub(b.dataset.sub));
+function renderReports(){if(!st)return;const box=$('#repList');const ids=['founder',...DEPTS,...new Set(st.outs.map(o=>o.who).filter(w=>SH[w]))];
+  const openNow=new Set($$('#repList details[open]').map(d=>d.dataset.k));
+  box.innerHTML=ids.map(k=>{const O=outsOf(k);const role=k==='founder'?'Decisions you made':N(k).role;
+    return `<details class="card rep" data-k="${k}" style="--c:var(--${col(k)})" ${openNow.has(k)?'open':''}><summary><div class="av" style="background:var(--${col(k)})">${esc((N(k)||{s:'YOU'}).s)}</div><div><b>${esc(k==='founder'?'You (founder)':nm(k)+(SH[k]?'':' agent'))}</b><small>${esc(role)}</small></div><span class="cnt">${O.length} item${O.length===1?'':'s'}</span></summary>
+      <div class="body">${O.length?`<ol>${O.slice().reverse().map(o=>`<li><em>MONTH ${o.m} · ${esc(o.task.toUpperCase())}${o.kind!=='output'?' · '+o.kind.toUpperCase():''}</em>${esc(o.text)}</li>`).join('')}</ol><div style="display:flex;gap:8px"><button class="btn sm" data-exa="${k}">Export .md</button><button class="btn sm ghost" data-cpa="${k}">Copy</button></div>`:'<p style="color:var(--mute);font-size:13px">Nothing yet.</p>'}</div></details>`}).join('');
+  $$('[data-exa]').forEach(b=>b.onclick=()=>save(fname(nm(b.dataset.exa))+'.md',agentMd(b.dataset.exa)));
+  $$('[data-cpa]').forEach(b=>b.onclick=()=>copy(agentMd(b.dataset.cpa)))}
+const fname=s=>(cfg.name+' '+s).replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,' ');
+function agentMd(k){const O=outsOf(k);let t=`# ${cfg.name} · ${k==='founder'?'Founder decisions':nm(k)+(SH[k]?' (stakeholder)':' agent')}\n\n${k==='founder'?'':'_'+N(k).role+'_\n\n'}`;let m=-1;
+  O.forEach(o=>{if(o.m!==m){m=o.m;t+=`\n## ${m?'Month '+m:'Kick-off'}\n\n`}t+=`- **${o.task}**${o.kind!=='output'?` (${o.kind})`:''}: ${o.text}\n`});return t+(O.length?'':'\nNo outputs yet.\n')}
+function fullMd(){const s=st;let t=`# ${cfg.name}: company report\n\n${cfg.pitch}\n\n- Customers: ${cfg.seg}, ₹${cfg.price}/month\n- Engine: ${engLabel()}${settings.engine==='key'?' ('+curModel()+')':''}\n- Stakeholders: ${[...loaded].map(k=>SH[k].n).join(', ')||'none'}\n- Approval gates: ${Object.keys(GATES).filter(g=>settings.gates[g]).map(g=>GATES[g].n).join(', ')}\n- Months run: ${s.month}\n\n## Where it stands\n\n| Cash | MRR | Customers | Runway | Features |\n|---|---|---|---|---|\n| ${inr(s.cash)} | ${inr(s.mrr)} | ${s.cust} | ${s.runway===null?'—':s.runway===Infinity?'profitable':s.runway.toFixed(1)+' mo'} | ${s.feats} |\n`;
+  if(s.monthly.length){t+=`\n## Month by month\n\n| Month | Target | Customers | MRR | Burn | Cash | Leads |\n|---|---|---|---|---|---|---|\n`;s.monthly.forEach(r=>{t+=`| ${r.month} | ${r.target} | ${r.customers} | ${inr(r.mrr)} | ${inr(r.burn)} | ${inr(r.cash)} | ${r.leads} |\n`})}
+  for(let m=0;m<=s.month;m++){const O=s.outs.filter(o=>o.m===m);if(!O.length)continue;t+=`\n## ${m?'Month '+m:'Kick-off'}\n\n`;O.forEach(o=>{t+=`- **${nm(o.who)}** · ${o.task}${o.kind!=='output'?` (${o.kind})`:''}: ${o.text}\n`});
+    const A=s.approvals.filter(a=>a.m===m&&a.status!=='pending');if(A.length){t+=`\n**Approvals:** `+A.map(a=>`${a.title} → ${a.kind==='decision'&&a.choice?DEC[a.choice].t:a.status}${a.note?` (${a.note})`:''}`).join('; ')+'\n'}}
+  const U=TokenMeter;t+=`\n## AI usage\n\n${fmt(U.used())} tokens (${fmt(U.inT)} in, ${fmt(U.outT)} out) over ${U.calls} calls, est. ₹${U.cost().toFixed(2)}. ${U.blocked} calls blocked by limits.\n\n---\nDesigned & Architected by Krishnamurthy Kandregula · Made by Claude\n`;return t}
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return 'month,company_time_s,time_in_month_s,type,from,to,text\n'+st.events.map(e=>[e.m,e.t,e.tm,e.type,nm(e.who),e.to?nm(e.to):'',e.text].map(q).join(',')).join('\n')}
+function json(){const s=st;return JSON.stringify({company:cfg,settings:{gates:settings.gates,autopilot:settings.auto,engine:settings.engine,stakeholders:[...loaded]},
+  kpis:{cash:s.cash,mrr:s.mrr,customers:s.cust,runway:s.runway===Infinity?'profitable':s.runway,features:s.feats},monthly:s.monthly,outputs:s.outs,
+  approvals:s.approvals.map(a=>({month:a.m,title:a.title,agent:a.who,status:a.status,choice:a.choice||null,note:a.note||null,text:a.text||a.why||''})),
+  timeline:s.events,tasks:s.spans,usage:{used:TokenMeter.used(),input:TokenMeter.inT,output:TokenMeter.outT,calls:TokenMeter.calls,blocked:TokenMeter.blocked,by_agent:TokenMeter.by,by_month:TokenMeter.byMonth,cost_inr:+TokenMeter.cost().toFixed(2)}},null,2)}
+async function save(name,data){
+  if(DL){try{const r=await DL.save({filename:name,data});if(r&&r.status==='saved')toast('Saved '+name);return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited')return toast('One moment, then try again');if(!['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e&&e.code))return toast('Could not save: '+(e&&e.message||'error'))}}
+  try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){copy(data)}}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy is blocked here; use Export')}}
+$$('[data-ex]').forEach(b=>b.onclick=()=>{if(!st.month)return toast('Launch the company first');const k=b.dataset.ex;
+  if(k==='md')save(fname('report')+'.md',fullMd());else if(k==='csv')save(fname('timeline')+'.csv',csv());else if(k==='json')save(fname('data')+'.json',json());else copy(fullMd())});
+
+/* ================= usage panel ================= */
+function renderUsage(){const M=TokenMeter,B=M.cfg.budget,u=M.used(),p=Math.min(1,u/B),z=M.zone();
+  $('#mUsed').innerHTML=`${fmt(u)} <small>/ ${fmt(B)} tokens · ${Math.round(p*100)}%</small>`;const bar=$('#mBar');bar.style.width=p*100+'%';bar.style.background=`var(--${z==='normal'?'research':z==='economy'?'ceo':'bad'})`;
   const zn=$('#zone');zn.className='zone z-'+z;zn.textContent=z.toUpperCase();
-  $('#mCalls').textContent=fmt(M.calls);$('#mIn').textContent=fmt(M.inT);$('#mOut').textContent=fmt(M.outT);
-  const c=M.cost();$('#mCost').textContent=c<1?'₹'+c.toFixed(2):'₹'+c.toFixed(1);
-  $('#mBlocked').textContent=fmt(M.blocked);$('#mSaved').textContent=fmt(M.saved);
-  const live=aiOn();
-  $('#mNote').textContent=!M.calls&&!M.blocked?'Counting starts when you launch. In SIMULATED mode the meter shows projected usage: what the same run would consume with Live AI.'
-    :(live?'Live AI: estimated tokens of real Claude calls (quick tier).':'Simulated: projected tokens if this run used Live AI.')+(z==='economy'?' Economy mode: shorter prompts and replies.':z==='critical'?' Critical: only the CEO decision uses AI.':z==='stopped'?' Budget used up: all agents simulated.':'');
-  const ids=['ceo','research','marketing','dev','sales','finance',...Object.keys(M.by).filter(k=>!AG[k])];
-  const cap=M.cfg.share<1?M.cfg.share*B:0, mx=Math.max(cap*1.15,...ids.map(k=>M.by[k]||0),1);
-  $('#mAgents').innerHTML=ids.map(k=>{const v=M.by[k]||0,a=N(k)||{n:k};return `<div class="br"><span style="color:var(--${col(k)})">${esc(a.n.slice(0,10))}</span><span class="t"><i style="width:${v/mx*100}%;background:var(--${col(k)})"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:''}</span><em>${fmt(v)}</em></div>`}).join('');
-  const mb=Math.max(1,...Object.values(M.byMonth));let sv='';
-  for(let i=1;i<=12;i++){const v=M.byMonth[i]||0,h=v/mb*40;sv+=`<rect x="${(i-1)*20+3}" y="${44-h}" width="14" height="${Math.max(h,v?1.5:0)}" rx="2" fill="var(--research)" opacity="${st&&st.month===i?1:.55}"/><text x="${(i-1)*20+10}" y="53" font-size="7" text-anchor="middle" fill="var(--mute)" font-family="IBM Plex Mono">${i}</text>`}
-  sv+=`<line x1="0" x2="240" y1="44.5" y2="44.5" stroke="var(--line)"/>`;$('#monthBars').innerHTML=sv;
-  $('#mCallsList').innerHTML=M.log.length?M.log.slice(0,6).map(l=>`<li><span style="color:var(--mute)">M${l.m}</span><span style="color:var(--${col(l.who)})">${esc((N(l.who)||{n:l.who}).n.slice(0,9))}</span><span style="color:var(--mute)">${l.status==='blocked'?esc(l.reason):`${fmt(l.inT)} in → ${fmt(l.outT)} out`}</span><span class="s ${l.status}">${l.status}</span></li>`).join('')
-    :'<li><span></span><span></span><span style="color:var(--mute)">No calls yet</span><span></span></li>';
-}
-[['#lBudget','budget'],['#lShare','share'],['#lRpm','rpm'],['#lOut','maxOut'],['#lIn','rateIn'],['#lOutR','rateOut']].forEach(([id,k])=>{$(id).onchange=()=>{const v=+$(id).value;if(Number.isFinite(v)&&v>=0){TokenMeter.cfg[k]=v;renderMeter();toast('Limit updated')}}});
-const tStr=()=>st&&st.month?`M${st.month}`:'--';
-function log(who,txt){
-  const li=document.createElement('li');
-  li.innerHTML=`<time>${tStr()}</time><span><span class="who" style="color:var(--${col(who)})">${who==='founder'?'You':esc((N(who)||{n:who}).n)}</span> ${esc(txt)}</span>`;
-  const f=$('#feed'); f.prepend(li); while(f.children.length>90)f.lastChild.remove();
-}
-let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+  $('#mCalls').textContent=fmt(M.calls);$('#mIn').textContent=fmt(M.inT);$('#mOut').textContent=fmt(M.outT);const c=M.cost();$('#mCost').textContent='₹'+(c<1?c.toFixed(2):c.toFixed(1));$('#mBlocked').textContent=fmt(M.blocked);$('#mSaved').textContent=fmt(M.saved);
+  $('#mNote').textContent=(aiOn()?(settings.engine==='key'?'Live AI with your '+PROV[settings.provider].n+' key ('+curModel()+'): exact counts from the provider.':'Live AI (built-in Claude): estimated counts.'):'Simulation: projected usage, i.e. what this run would use with Live AI on.')+(z==='economy'?' Economy mode is on.':z==='critical'?' Critical: only the CEO decision uses AI.':z==='stopped'?' Budget used up: everything simulated.':'');
+  const ids=[...DEPTS,...Object.keys(M.by).filter(k=>!AG[k])],cap=M.cfg.share<1?M.cfg.share*B:0,mx=Math.max(cap*1.15,...ids.map(k=>M.by[k]||0),1);
+  $('#mAgents').innerHTML=ids.map(k=>{const v=M.by[k]||0;return `<div class="br"><span style="color:var(--${col(k)})">${esc(nm(k).slice(0,10))}</span><span class="t"><i style="width:${v/mx*100}%;background:var(--${col(k)})"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:''}</span><em>${fmt(v)}</em></div>`}).join('');
+  const mb=Math.max(1,...Object.values(M.byMonth));let sv='';for(let i=1;i<=12;i++){const v=M.byMonth[i]||0,h=v/mb*42;sv+=`<rect x="${(i-1)*20+3}" y="${46-h}" width="14" height="${Math.max(h,v?1.5:0)}" rx="2" fill="#5CC8FF" opacity="${st&&st.month===i?1:.5}"/><text x="${(i-1)*20+10}" y="56" font-size="7" text-anchor="middle" fill="#5D6580" font-family="IBM Plex Mono">${i}</text>`}
+  $('#monthBars').innerHTML=sv+'<line x1="0" x2="240" y1="46.5" y2="46.5" stroke="rgba(255,255,255,.1)"/>';
+  $('#mCallsList').innerHTML=M.log.length?M.log.slice(0,8).map(l=>`<li><span style="color:var(--dim)">M${l.m}</span><span style="color:var(--${col(l.who)})">${esc(nm(l.who).slice(0,9))}</span><span style="color:var(--mute)">${l.status==='blocked'||l.status==='error'?esc(l.reason):`${fmt(l.inT)} → ${fmt(l.outT)}`}</span><span class="s ${l.status}">${l.status}</span></li>`).join(''):'<li style="display:block;color:var(--mute)">No calls yet.</li>';
+  if(st&&st.month)renderMini()}
 
-/* ---------- supervision sheet ---------- */
+/* ================= agent sheet ================= */
 let cur=null;
-function openSheet(k){
-  cur=k; const a=N(k), isS=!!SH[k]; $('#sh').style.setProperty('--c',`var(--${col(k)})`);
-  $('#shAv').textContent=a.s; $('#shAv').style.background=`var(--${col(k)})`; $('#shT').textContent=isS?a.n+' (stakeholder)':a.n+' agent'; $('#shR').textContent=a.role;
-  $('#nudge').hidden=isS; $('#unload').hidden=!isS; $('#ask').textContent=isS?'Ask for their view':'Ask for status';
-  const L=st.logs[k]||[]; $('#shLog').innerHTML=L.length?L.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>No work logged yet.</li>';
-  $('#sheet').classList.add('on'); $('#shX').focus();
-}
+function openSheet(k){cur=k;const a=N(k),isS=!!SH[k];$('#sh').style.setProperty('--c',`var(--${col(k)})`);
+  $('#shAv').textContent=a.s;$('#shAv').style.background=`var(--${col(k)})`;$('#shT').textContent=isS?a.n+' · stakeholder':a.n+' agent';$('#shR').textContent=a.role;
+  $('#shPri').hidden=isS;$('#unload').hidden=!isS;$('#ask').textContent=isS?'Ask for their view':'Ask for status';
+  $('#shInstrL').textContent=isS?'Brief this stakeholder':'Give an instruction';
+  const j=jobOf(k);$('#shNow').textContent=!st.month?'The company hasn\'t launched yet.':j&&!j.fin?(j.awaiting?'Waiting for your approval in the Approvals tab.':`${j.task} · ${Math.round(j.p*100)}% done${j.think?' · writing with AI':''}`):'Idle, waiting for the next hand-off.';
+  const O=outsOf(k);$('#shLog').innerHTML=O.length?O.slice().reverse().map(o=>`<li><em>MONTH ${o.m} · ${esc(o.task)}</em>${esc(o.text)}</li>`).join(''):'<li>No work yet.</li>';
+  $('#instr').value=st.instr[k]||'';$('#sheet').classList.add('on')}
 const closeSheet=()=>$('#sheet').classList.remove('on');
-$('#shX').onclick=closeSheet;
-$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('#shX').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#unload').onclick=()=>{unloadStk(cur);closeSheet()};
-$('#nudge').onclick=()=>{ if(!st.running)return toast('Launch the company first');
-  const j=jobOf(cur); if(j&&j.p<1){j.dur*=.7;toast(AG[cur].n+' is moving faster')} else {st.nudged[cur]=1;toast(AG[cur].n+' will speed up on its next task')}
-  send('founder',cur,'Nudge: speed this up'); closeSheet(); };
-$('#ask').onclick=async()=>{ if(!st.running)return toast('Launch the company first');
-  const k=cur, isS=!!SH[k], j=jobOf(k); closeSheet();
-  send('founder',k,isS?'What do you think?':'Status?');
-  const facts=isS?`Their latest note: ${(st.logs[k]||[])[0]||'none yet'}`:(j&&j.p<1?`Working on "${j.task}", ${Math.round(j.p*100)}% done.`:'Idle, waiting for the next hand-off.');
-  const task=isS?'The founder asks for your honest view of how the company is doing and one thing to change':'The founder asks for your status';
-  const fb=isS?`Watching ${SH[k].watch.map(w=>AG[w].n).join(' and ')} closely. ${facts}`:'Status: '+facts;
-  const out=await narrate(k,task,facts); log(k,out===facts?fb:out); return;
-  log(k,out); };
+$('#shExport').onclick=()=>{if(!st.month)return toast('Nothing to export yet');save(fname(nm(cur))+'.md',agentMd(cur))};
+$('#nudge').onclick=()=>{if(!st.running)return toast('Launch the company first');const j=jobOf(cur);
+  if(j&&!j.fin&&!j.awaiting){j.dur*=.7;toast(nm(cur)+' is on it, 30% faster')}else{st.nudged[cur]=1;toast(nm(cur)+' will rush its next task')}
+  send('founder',cur,'Priority: speed this up');ev('instruction','founder','Prioritised '+nm(cur)+'\'s work',cur);closeSheet()};
+$('#sendInstr').onclick=()=>{const t=$('#instr').value.trim();if(!t)return toast('Type an instruction first');if(!st.running)return toast('Launch the company first');
+  st.instr[cur]=t;send('founder',cur,'Instruction');ev('instruction','founder',`Told ${nm(cur)}: "${t}"`,cur);toast('Sent. It goes into the next piece of work.');closeSheet()};
+$('#ask').onclick=async()=>{if(!st.running)return toast('Launch the company first');const k=cur,isS=!!SH[k],j=jobOf(k);closeSheet();send('founder',k,isS?'What do you think?':'Status?');
+  const facts=isS?`Their latest note: ${lastOut(k)||'none yet'}`:(j&&!j.fin?`Working on "${j.task}", ${Math.round(j.p*100)}% done.`:'Idle, waiting for the next hand-off.');
+  const out=await narrate(k,isS?'The founder asks for your honest view of how the company is doing and one thing to change':'The founder asks for your status',facts);
+  ev('output',k,out===facts?(isS?'View: ':'Status: ')+facts:out)};
 
-/* ---------- curveballs ---------- */
-const CURVES=[
-  ['A competitor launched a free tier',()=>{st.penalty=.7;send('research','ceo','Competitor alert');return 'Next campaign reach −30%'}],
-  ['A customer reel went viral',()=>{st.bonusLeads+=RI(40,90);send('marketing','sales','Viral inbound');return 'Bonus leads incoming'}],
-  ['An angel wrote a ₹25 L cheque',()=>{st.cash+=2.5e6;st.hist.cash.push(st.cash);send('finance','ceo','Cash in');return 'Cash +₹25 L'}],
-  ['Production server outage',()=>{st.cash-=80000;const j=jobOf('dev');if(j&&j.p<1)j.dur*=1.4;send('dev','finance','Incident cost');return 'Developer slowed, ₹80K cost'}],
-  ['A big distributor wants a pilot',()=>{st.sales*=1.15;send('sales','ceo','Partnership lead');return 'Close rate +15%'}]
-];
-$('#curve').onclick=()=>{const [t,f]=pick(CURVES);const r=f();log('founder',`Curveball: ${t}. ${r}.`);toast('⚡ '+t);renderKpis()};
+/* ================= controls ================= */
+$('#play').onclick=()=>{if(!st.running)return;st.paused=!st.paused;ev('system','founder',st.paused?'Paused.':'Resumed.');renderTop()};
+$('#spd').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#spd').textContent='Speed '+speed+'×'};
+const CURVES=[['A competitor launched a free tier',()=>{st.penalty=.7;send('research','ceo','Competitor alert');return 'next campaign reach −30%'}],['A customer reel went viral',()=>{st.bonusLeads+=RI(25,60);send('marketing','sales','Viral inbound');return 'bonus leads incoming'}],
+  ['An angel wrote a ₹25 L cheque',()=>{st.cash+=2.5e6;st.hist.cash.push(st.cash);send('finance','ceo','Cash in');return 'cash +₹25 L'}],['Production server outage',()=>{st.cash-=80000;const j=jobOf('dev');if(j&&!j.fin)j.dur*=1.4;send('dev','finance','Incident cost');return 'developer slowed, ₹80K cost'}],
+  ['A big distributor wants a pilot',()=>{st.sales*=1.15;send('sales','ceo','Partnership lead');return 'close rate +15%'}]];
+$('#curve').onclick=()=>{if(!st.running)return;const[t,f]=pick(CURVES);const r=f();ev('curveball','founder',`${t}: ${r}.`);toast('⚡ '+t);renderKpis()};
 
-/* ---------- controls ---------- */
-$('#go').onclick=start;
-$('#pause').onclick=()=>{st.paused=!st.paused;$('#pause').textContent=st.paused?'Resume':'Pause';setPhase(st.paused?'Paused by founder':'Resumed')};
-$('#reset').onclick=resetAll;
-$('#speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;$('#speed').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-$('#auto').onchange=()=>{if(st.gate)renderDesk()};
-$('#ai').onchange=()=>{setMode();renderMeter()};
-['#cName','#cPitch'].forEach(s=>$(s).oninput=renderPresets);
-
-/* ---------- PWA: service worker ---------- */
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-
-cfg=buildCfg(); st=fresh(); buildNet(); renderPresets(); renderStkChips(); renderAgents(); renderKpis(); renderDesk(); resetAll(); renderMeter(); requestAnimationFrame(loop);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ================= boot ================= */
+cfg=buildCfg();st=fresh();buildNet();buildStk();renderSetup();renderAll();renderUsage();renderTimeline();
+go(['setup','live','approvals','timeline','reports'].includes(location.hash.slice(1))?location.hash.slice(1):'setup');
+requestAnimationFrame(loop);
 </script>
+<p class="foot" style="padding-bottom:calc(var(--nav) + 30px)">Designed &amp; Architected by Krishnamurthy Kandregula · Made by Claude</p>
 </body>
 </html>
