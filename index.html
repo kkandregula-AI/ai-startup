@@ -931,7 +931,7 @@ function renderSetup(){
   [...Object.entries(PRESETS),['custom',{name:'Your real idea',pitch:'Type your own startup and pitch'}]].forEach(([k,p])=>{
     const b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',settings.idea===k);b.disabled=running;
     b.innerHTML=`<b>${esc(p.name)}</b><span>${esc(p.pitch)}${p.price?` · ₹${p.price}/mo · sample`:''}</span>`;
-    b.onclick=()=>{settings.idea=k;saveSettings();renderSetup()};box.appendChild(b)});
+    b.onclick=()=>{settings.idea=k;if(k==='custom'){if(!inArtifact)settings.engine='key';else if(AI)settings.engine='claude'}else settings.engine='sim';saveSettings();renderSetup();renderEngine();renderTop()};box.appendChild(b)});
   $('#customIdea').hidden=settings.idea!=='custom';['#cName','#cPitch','#nCash','#nPrice','#nTeam','#nAd','#nCust','#nDev'].forEach(i=>$(i).disabled=running);
   // stakeholders
   const sb=$('#stkOpts');sb.innerHTML='';
@@ -954,11 +954,13 @@ function renderProv(){const P=PROV[settings.provider];
   $('#modelList').innerHTML=(P._loaded||P.sug).map(m=>`<option value="${esc(m)}">`).join('')}
 function renderEngine(){
   const eb=$('#engOpts');if(!eb)return;eb.innerHTML='';
+  const demoIdea=settings.idea!=='custom';
+  if(demoIdea&&settings.engine!=='sim'&&!(st&&st.running)){settings.engine='sim';saveSettings()}
   const opts=[['sim','Simulation only','Free and instant. Agents write templated text from the numbers.',true],
-    ['claude','Claude, built in','No key needed. Works when the app is opened inside Claude.',!!AI],
-    ['key','Bring your own key','Anthropic, OpenAI, Gemini or OpenRouter. For the version you host. Exact token counts.',!inArtifact]];
+    ['claude','Claude, built in','No key needed. Works when the app is opened inside Claude.',!!AI&&!demoIdea],
+    ['key','Bring your own key','Anthropic, OpenAI, Gemini or OpenRouter. For the version you host. Exact token counts.',!inArtifact&&!demoIdea]];
   opts.forEach(([k,t,d,ok])=>{const b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',settings.engine===k);b.disabled=!ok;
-    b.innerHTML=`<b>${t}</b><span>${d}${ok?'':k==='claude'?' Not available in this copy.':' Inside Claude, use the built-in option instead (outside sites are blocked here).'}</span>`;
+    b.innerHTML=`<b>${t}</b><span>${d}${ok?'':demoIdea?' Choose "Your real idea" in Step 1 to use this.':k==='claude'?' Not available in this copy.':' Inside Claude, use the built-in option instead (outside sites are blocked here).'}</span>`;
     b.onclick=()=>{settings.engine=k;saveSettings();renderEngine();renderTop();renderUsage()};eb.appendChild(b)});
   if(settings.engine==='claude'&&!AI&&!inArtifact)settings.engine='sim';
   $('#keyBox').hidden=settings.engine!=='key';renderProv();$('#remember').checked=settings.remember;
